@@ -36,4 +36,20 @@ class SchoolKnowledgeTest {
         assertThat(knowledge.answer("ubicación y contacto").needsStaff()).isTrue();
         assertThat(knowledge.answer("¿Enseñan japonés?").needsStaff()).isTrue();
     }
+
+    @Test
+    void answersFrequentParentQuestionsFromApprovedTopics() throws Exception {
+        var knowledge = new SchoolKnowledge(new ObjectMapper(), new ClassPathResource("school/facts.json"),
+            new StaticListableBeanFactory().getBeanProvider(IntentClassifier.class));
+        for (var topic : knowledge.topics()) {
+            var reply = knowledge.ask(topic.pregunta());
+            assertThat(reply.derivar()).as(topic.pregunta()).isFalse();
+            assertThat(reply.texto()).as(topic.pregunta()).isEqualTo(knowledge.topic(topic.id()).texto());
+        }
+        assertThat(knowledge.ask("¿Cómo hablo con secretaría?").texto()).contains("(01) 4815770");
+        assertThat(knowledge.ask("quiero matricular a mi hijo").texto()).contains("formulario de admisión");
+        assertThat(knowledge.ask("buenas tardes").derivar()).isFalse();
+        assertThat(knowledge.ask("¿cuánto cuesta la matrícula?").derivar()).isTrue();
+        assertThat(knowledge.topic("no-existe")).isNull();
+    }
 }

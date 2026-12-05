@@ -1279,3 +1279,10 @@ ivelSeleccionado, dynamic grade options, and flexible contact validator.
 - **Animaciones:** se respeta `prefers-reduced-motion` (sin giro ni scroll animado con esa preferencia del sistema; flechas y puntos siguen disponibles).
 - **Verificación:** `npm run build` (103,5 kB gzip inicial, límite 250); Selenium local 19/19 (incluye comunicado único por sesión, cabecera a 360 px, alineación Nivel/Grado, mapa sin clic, lanzador dividido, scroll a sección, texto seleccionable).
 - **Pendiente:** el plan gratuito de Render duerme tras inactividad (mitigación: ping externo a `/api/health` o plan de pago, decisión del colegio); Facebook real, GA4, dominio, rotación de la clave de Render.
+
+### Paso 22.26 — Asistente del colegio, WhatsApp directo y pruebas móviles
+
+- **Problema:** «Nivel educativo» sin aclarar llevaba a padres a escribir su propio nivel; el chat en línea con secretaría no tenía quién respondiera en Render (`SCHOOL_BOT_ENABLED` no existe allí).
+- **Cambios:** etiquetas «Nivel educativo del estudiante a inscribir» y «Grado al que postula el estudiante»; nuevo `GET /api/assistant/topics|answer` (sin cookies, sin persistir ni registrar el texto, GET para no gastar el límite de POST) sobre `SchoolKnowledge` y `facts.json` v2 (horario, secretaría, admisión, psicología, tareas, vacaciones útiles; temas sensibles derivan a secretaría); lanzador con dos opciones: Asistente (botones + texto libre, acciones llamar/WhatsApp/mapa/formulario) y WhatsApp con mensajes predefinidos. Se retira del público la UI del chat persistente; la API `/api/portal/chat` y la bandeja de staff siguen igual.
+- **Pruebas:** `AssistantControllerTest`, ampliación de `SchoolKnowledgeTest`, backend completo verde; Selenium: asistente (botones y texto libre), WhatsApp predefinido, etiquetas, y arranque móvil a 360×740, 390×844 y 412×915 (comunicado cabe y cierra, sin desborde horizontal, h1 visible, logo sin recorte, selects no tapados, panel dentro de pantalla) con capturas en `e2e-artifacts/`.
+- **Pendiente:** Facebook real, GA4, dominio, rotación de la clave de Render, mitigar el sueño del plan gratuito.

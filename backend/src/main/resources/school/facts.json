@@ -1,9 +1,122 @@
 {
-  "version":"dora-1957-v1",
-  "answers":{
-    "location":"Estamos en Calle Ricardo Bentín 749, Urb. Ventura Rossi, Rímac, Lima.",
-    "levels":"Ofrecemos Inicial de 3 a 5 años, Primaria de 1.º a 6.º y Secundaria de 1.º a 5.º.",
-    "contact":"Secretaría atiende en (01) 4815770 y secretaria@doramayerdezulen.edu.pe. El WhatsApp de admisión es 966 057 981.",
-    "history":"El colegio fue fundado en 1957 por el Prof. Paulino Lapa y Yolanda Salinas. Nuestro lema es Estudio – Trabajo – Amistad."
-  }
+  "version": "dora-1957-v2",
+  "answers": {
+    "location": "Estamos en Calle Ricardo Bentín 749, Urb. Ventura Rossi, Rímac, Lima.",
+    "levels": "Ofrecemos Inicial de 3 a 5 años, Primaria de 1.º a 6.º y Secundaria de 1.º a 5.º.",
+    "contact": "Secretaría atiende en (01) 4815770 y secretaria@doramayerdezulen.edu.pe. El WhatsApp de admisión es 966 057 981.",
+    "history": "El colegio fue fundado en 1957 por el Prof. Paulino Lapa y Yolanda Salinas. Nuestro lema es Estudio – Trabajo – Amistad.",
+    "schedule": "Atendemos de lunes a viernes de 8:00 a. m. a 3:00 p. m. Fuera de ese horario puedes dejar tu mensaje por WhatsApp y secretaría te responde al día hábil siguiente.",
+    "secretaria": "Para hablar con secretaría puedes llamar al (01) 4815770, escribir por WhatsApp al 966 057 981 o al correo secretaria@doramayerdezulen.edu.pe. Respondemos en horario de atención.",
+    "admission": "Para inscribir a tu hijo o hija completa el formulario de admisión al inicio de esta página con los datos del estudiante y del apoderado. Secretaría te contactará para confirmar los pasos.",
+    "psychology": "Contamos con atención psicológica permanente para estudiantes y escuela de padres, en los tres niveles.",
+    "homework": "Las tareas se realizan en clase con orientación directa del docente, para aliviar la carga en el hogar.",
+    "summer": "Ofrecemos el programa Vacaciones Útiles: refuerzo académico, robótica y cómputo, danzas y deportes. Las fechas las confirma secretaría."
+  },
+  "actions": {
+    "location": [
+      {
+        "tipo": "mapa",
+        "etiqueta": "Ver en el mapa",
+        "destino": ""
+      }
+    ],
+    "schedule": [
+      {
+        "tipo": "whatsapp",
+        "etiqueta": "Escribir por WhatsApp",
+        "destino": "Hola, tengo una consulta sobre el horario de atención."
+      }
+    ],
+    "secretaria": [
+      {
+        "tipo": "tel",
+        "etiqueta": "Llamar a secretaría",
+        "destino": ""
+      },
+      {
+        "tipo": "whatsapp",
+        "etiqueta": "Escribir por WhatsApp",
+        "destino": "Hola, quisiera hablar con secretaría."
+      }
+    ],
+    "contact": [
+      {
+        "tipo": "tel",
+        "etiqueta": "Llamar a secretaría",
+        "destino": ""
+      },
+      {
+        "tipo": "whatsapp",
+        "etiqueta": "Escribir por WhatsApp",
+        "destino": "Hola, quisiera hablar con secretaría."
+      }
+    ],
+    "admission": [
+      {
+        "tipo": "seccion",
+        "etiqueta": "Ir al formulario de admisión",
+        "destino": "#inicio"
+      },
+      {
+        "tipo": "whatsapp",
+        "etiqueta": "Consultar por WhatsApp",
+        "destino": "Hola, quisiera información de admisión."
+      }
+    ],
+    "summer": [
+      {
+        "tipo": "whatsapp",
+        "etiqueta": "Consultar fechas por WhatsApp",
+        "destino": "Hola, quisiera información de Vacaciones Útiles."
+      }
+    ],
+    "levels": [
+      {
+        "tipo": "seccion",
+        "etiqueta": "Ver niveles educativos",
+        "destino": "#niveles"
+      }
+    ],
+    "history": [
+      {
+        "tipo": "seccion",
+        "etiqueta": "Ver nuestra historia",
+        "destino": "#historia"
+      }
+    ]
+  },
+  "topics": [
+    {
+      "id": "location",
+      "pregunta": "¿Dónde se encuentran?"
+    },
+    {
+      "id": "schedule",
+      "pregunta": "¿Cuál es su horario de atención?"
+    },
+    {
+      "id": "secretaria",
+      "pregunta": "¿Cómo hablo con secretaría?"
+    },
+    {
+      "id": "admission",
+      "pregunta": "¿Cómo inscribo a mi hijo?"
+    },
+    {
+      "id": "levels",
+      "pregunta": "¿Qué niveles ofrecen?"
+    },
+    {
+      "id": "homework",
+      "pregunta": "¿Las tareas se hacen en clase?"
+    },
+    {
+      "id": "psychology",
+      "pregunta": "¿Tienen atención psicológica?"
+    },
+    {
+      "id": "summer",
+      "pregunta": "¿Hay Vacaciones Útiles?"
+    }
+  ]
 }

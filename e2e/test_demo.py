@@ -145,9 +145,25 @@ class DemoTest(unittest.TestCase):
             return False
         return self.wait.until(found)
 
-    def open_chat(self):
-        self.click((By.ID, "web-chat-toggle"))
-        self.click((By.ID, "web-chat-open"))
+    def open_assistant(self):
+        self.click((By.ID, "assistant-toggle"))
+        self.click((By.ID, "assistant-open"))
+        return self.wait.until(conditions.visibility_of_element_located((By.ID, "assistant-panel")))
+
+    def portal_chat(self, body=None):
+        """Chat persistente con secretaría (canales externos): ya no tiene interfaz pública, se usa la API."""
+        self.browser.set_script_timeout(30)
+        return self.browser.execute_async_script("""
+            const [body, done] = [arguments[0], arguments[arguments.length - 1]];
+            fetch('/api/portal/chat', {
+              method: body ? 'POST' : 'GET', credentials: 'same-origin',
+              headers: body ? {'Content-Type': 'application/json', 'X-Requested-With': 'DoraPortal'} : {},
+              body: body ? JSON.stringify({body}) : undefined
+            }).then(r => r.status === 204 ? '' : r.text()).then(done).catch(e => done('ERR ' + e));
+        """, body)
+
+    def wait_for_chat_text(self, text):
+        self.wait.until(lambda _: text in self.portal_chat())
 
     def wait_for_api(self, timeout=120):
         deadline = time.monotonic() + timeout
@@ -344,15 +360,8 @@ class DemoTest(unittest.TestCase):
         token = uuid4().hex[:12]
         message = f"Consulta ficticia de prueba {token}"
         reply = f"Respuesta de secretaría de prueba {token}"
-        self.open_chat()
-        self.wait.until(conditions.visibility_of_element_located(
-            (By.ID, "web-chat-message")
-        )).send_keys(message)
-        self.click((By.XPATH, "//button[normalize-space()='Enviar mensaje']"))
-        self.wait.until(conditions.text_to_be_present_in_element((By.ID, "web-chat-panel"), message))
-        self.wait.until(conditions.text_to_be_present_in_element(
-            (By.ID, "web-chat-panel"), "Secretaría revisará tu consulta"
-        ))
+        self.assertIn(message, self.portal_chat(message))
+        self.wait_for_chat_text("Secretaría revisará tu consulta")
 
         reference = mysql(f"""
             SELECT conversation_ref
@@ -381,8 +390,7 @@ class DemoTest(unittest.TestCase):
         """), "INBOUND\tRECEIVED\nOUTBOUND\tSENT")
 
         self.navigate("/")
-        self.open_chat()
-        self.wait.until(conditions.text_to_be_present_in_element((By.ID, "web-chat-panel"), reply))
+        self.wait_for_chat_text(reply)
 
     def assert_family_view(self, own_amount, other_amount):
         expected = own_amount.replace(".", "[.,]")
@@ -534,12 +542,97 @@ class DemoTest(unittest.TestCase):
         quote = self.present((By.CSS_SELECTOR, "#testimonios p.italic"))
         self.assertNotEqual(self.browser.execute_script("return getComputedStyle(arguments[0]).userSelect", quote), "none")
 
-    def test_lanzador_ofrece_whatsapp_y_chat_en_linea(self):
-        self.click((By.ID, "web-chat-toggle"))
-        link = self.wait.until(conditions.visibility_of_element_located(
-            (By.CSS_SELECTOR, '#web-chat-menu a[href^="https://wa.me/"]')))
-        self.assertIn("WhatsApp", link.text)
-        self.assertTrue(self.browser.find_element(By.ID, "web-chat-open").is_displayed())
+    def test_asistente_responde_con_botones_y_texto_libre(self):
+        panel = self.open_assistant()
+        self.click((By.XPATH, "//section[@id='assistant-panel']//button[normalize-space()='¿Cuál es su horario de atención?']"))
+        self.wait.until(conditions.text_to_be_present_in_element((By.ID, "assistant-log"), "lunes a viernes"))
+        box = self.browser.find_element(By.ID, "assistant-input")
+        box.send_keys("dónde están ubicados")
+        box.submit()
+        self.wait.until(conditions.text_to_be_present_in_element((By.ID, "assistant-log"), "Ricardo Bentín 749"))
+        box.send_keys("¿cuánto es la pensión?")
+        box.submit()
+        self.wait.until(conditions.text_to_be_present_in_element((By.ID, "assistant-log"), "la confirma secretaría"))
+        links = [a.get_attribute("href") for a in panel.find_elements(By.CSS_SELECTOR, 'a[href^="https://wa.me/"]')]
+        self.assertTrue(links and all("text=" in href for href in links), links)
+
+    def test_whatsapp_directo_con_mensajes_predefinidos(self):
+        self.click((By.ID, "assistant-toggle"))
+        self.click((By.ID, "assistant-whatsapp"))
+        options = self.wait.until(conditions.visibility_of_element_located((By.ID, "whatsapp-options")))
+        links = options.find_elements(By.CSS_SELECTOR, "a")
+        self.assertGreaterEqual(len(links), 4)
+        for link in links:
+            self.assertRegex(link.get_attribute("href"), r"^https://wa\.me/51966057981\?text=.+")
+
+    def test_etiquetas_aclaran_que_los_datos_son_del_estudiante(self):
+        for field in ("lead-nivel", "lead-grado"):
+            label = self.browser.find_element(By.CSS_SELECTOR, f'label[for="{field}"]')
+            self.assertIn("estudiante", label.text.lower())
+
+    MOBILE_SIZES = ((360, 740), (390, 844), (412, 915))
+
+    def mobile(self, width, height):
+        if hasattr(self.browser, "execute_cdp_cmd"):
+            self.browser.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
+                "width": width, "height": height, "deviceScaleFactor": 2, "mobile": True})
+        else:
+            self.browser.set_window_size(width, height)
+        self.browser.execute_script("sessionStorage.clear()")
+        self.browser.get(f"{BASE_URL}/")
+        self.wait.until(conditions.presence_of_element_located((By.CSS_SELECTOR, "app-root:not([ngh])")))
+
+    def shot(self, name):
+        ARTIFACTS.mkdir(exist_ok=True)
+        self.browser.save_screenshot(str(ARTIFACTS / f"{name}.png"))
+
+    def test_movil_al_iniciar_en_tres_tamanos(self):
+        for width, height in self.MOBILE_SIZES:
+            with self.subTest(width=width):
+                self.mobile(width, height)
+                # El comunicado emergente aparece primero: debe caber y poder cerrarse.
+                dialog = self.wait.until(conditions.visibility_of_element_located(self.ANNOUNCEMENT))
+                close = self.browser.find_element(By.CSS_SELECTOR, 'button[aria-label="Cerrar comunicado"]')
+                rect = self.browser.execute_script(
+                    "const r=arguments[0].getBoundingClientRect();return [r.top,r.left,r.bottom,r.right,innerWidth,innerHeight]", close)
+                self.assertTrue(0 <= rect[0] and rect[2] <= rect[5] and 0 <= rect[1] and rect[3] <= rect[4], rect)
+                self.assertLessEqual(dialog.size["width"], width)
+                self.shot(f"movil-{width}-comunicado")
+                self.dismiss_announcement()
+
+                self.assertLessEqual(self.browser.execute_script(
+                    "return document.documentElement.scrollWidth - document.documentElement.clientWidth"), 1)
+                h1 = self.browser.find_element(By.TAG_NAME, "h1")
+                top = self.browser.execute_script("return arguments[0].getBoundingClientRect().top", h1)
+                self.assertLess(top, height, "el título debe verse sin desplazar")
+                clipped = self.browser.execute_script("""
+                    return [...document.querySelectorAll('header a div')]
+                      .filter(e => /Dora Mayer|Estudio, Trabajo/.test(e.textContent) && e.children.length === 0)
+                      .map(e => e.scrollWidth > e.clientWidth + 1);""")
+                self.assertFalse(any(clipped))
+                self.shot(f"movil-{width}-inicio")
+
+                # Formulario: etiquetas completas, campos alineados o apilados sin recorte y sin lanzador encima.
+                for field in ("lead-nivel", "lead-grado"):
+                    element = self.browser.find_element(By.ID, field)
+                    self.browser.execute_script("arguments[0].scrollIntoView({block:'center',behavior:'instant'})", element)
+                    covered = self.browser.execute_script("""
+                        const r = arguments[0].getBoundingClientRect();
+                        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                        return !(hit === arguments[0] || arguments[0].contains(hit));""", element)
+                    self.assertFalse(covered, f"{field} tapado a {width}px")
+                    label = self.browser.find_element(By.CSS_SELECTOR, f'label[for="{field}"]')
+                    self.assertFalse(self.browser.execute_script(
+                        "return arguments[0].scrollWidth > arguments[0].clientWidth + 1", label))
+                self.shot(f"movil-{width}-formulario")
+
+                # El asistente cabe en la pantalla.
+                self.browser.execute_script("window.scrollTo(0, 0)")
+                panel = self.open_assistant()
+                box = self.browser.execute_script(
+                    "const r=arguments[0].getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,innerWidth,innerHeight]", panel)
+                self.assertTrue(box[0] >= 0 and box[1] >= 0 and box[2] <= box[4] and box[3] <= box[5], box)
+                self.shot(f"movil-{width}-asistente")
 
     def test_enlace_de_cabecera_baja_a_la_seccion(self):
         self.click((By.CSS_SELECTOR, 'header nav a[href="#contacto"]'))

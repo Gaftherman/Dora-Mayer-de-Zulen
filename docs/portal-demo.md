@@ -32,7 +32,7 @@ En el historial, **Revertir lote** restaura los saldos anteriores y retira los r
 
 En secretaría puedes publicar para todas las familias, para una familia o para un estudiante de esa familia. Los destinatarios se verifican en el servidor. Las familias consultan los avisos generales y los dirigidos a su cuenta o al estudiante seleccionado.
 
-Para probar el chat sin salir de la demo, abre **Chat con secretaría** desde el inicio y envía una consulta ficticia. En secretaría actualiza la bandeja, abre la conversación y pulsa **Tomar conversación** antes de responder. El navegador del visitante consulta novedades mientras el panel está abierto. Secretaría puede cerrar, reabrir o devolver una conversación abierta a la atención automática. El último mensaje entrante se marca como atendido al reanudar la automatización. Las respuestas humanas en canales externos requieren una entrada del destinatario dentro de las últimas 24 horas y registran el estado de envío que devuelve el canal.
+Para probar el asistente, abre **¿Necesitas ayuda?** y elige **Asistente del colegio**: responde con botones y texto libre sin guardar nada. La bandeja de secretaría (`/api/portal/chat`) sigue disponible para los canales externos con `SCHOOL_BOT_ENABLED=true`; en secretaría actualiza la bandeja y pulsa **Tomar conversación** antes de responder.
 
 ## Sesión y API
 

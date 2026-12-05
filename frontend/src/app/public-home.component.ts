@@ -1,15 +1,15 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { AppComponent } from './app.component';
-import { WebChatComponent } from './portal/web-chat.component';
+import { AssistantLauncherComponent } from './components/assistant/assistant-launcher.component';
 import { PrivacyPreferencesComponent } from './privacy-preferences.component';
 
 @Component({
   standalone: true,
-  imports: [AppComponent, WebChatComponent, PrivacyPreferencesComponent],
+  imports: [AppComponent, AssistantLauncherComponent, PrivacyPreferencesComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-root />
-    @defer (on idle) { <app-web-chat /> }
+    @defer (on idle) { <app-assistant-launcher /> }
     <app-privacy-preferences />
   `
 })

@@ -257,7 +257,7 @@ export function atLeastOneContactValidator(): ValidatorFn {
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                   <div>
                     <label for="lead-nivel" class="block font-sans text-xs font-semibold text-slate-700 mb-1">
-                      Nivel educativo *
+                      Nivel educativo del estudiante a inscribir *
                     </label>
                     <select
                       id="lead-nivel"
@@ -272,7 +272,7 @@ export function atLeastOneContactValidator(): ValidatorFn {
                   </div>
                   <div>
                     <label for="lead-grado" class="block font-sans text-xs font-semibold text-slate-700 mb-1">
-                      Grado al que postula *
+                      Grado al que postula el estudiante *
                     </label>
                     <select
                       id="lead-grado"
@@ -475,8 +475,8 @@ export class HeroComponent implements OnInit {
     apoderadoNombres: 'Sus nombres',
     apoderadoApellidos: 'Sus apellidos',
     alumnoNombre: 'Nombres y apellidos del estudiante',
-    nivel: 'El nivel educativo',
-    grado: 'El grado al que postula',
+    nivel: 'El nivel educativo del estudiante',
+    grado: 'El grado al que postula el estudiante',
     aceptaPoliticaDatos: 'Marcar la autorización de tratamiento de datos',
     aceptaTerminos: 'Marcar la aceptación de los términos del proceso de admisión'
   };
