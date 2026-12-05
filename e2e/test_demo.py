@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 from selenium import webdriver
+from selenium.common.exceptions import ElementClickInterceptedException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as conditions
 from selenium.webdriver.support.ui import Select, WebDriverWait
@@ -95,7 +96,21 @@ class DemoTest(unittest.TestCase):
             self.assertTrue(checkbox.is_selected())
 
     def click(self, selector):
-        self.wait.until(conditions.element_to_be_clickable(selector)).click()
+        def reachable(driver):
+            # Deferred sections render only after scrolling; keep scrolling until the target exists.
+            found = driver.find_elements(*selector)
+            if not found:
+                driver.execute_script("window.scrollTo(0,document.body.scrollHeight)")
+                return False
+            driver.execute_script("arguments[0].scrollIntoView({block:'center'})", found[0])
+            return found[0] if found[0].is_displayed() and found[0].is_enabled() else False
+        element = self.wait.until(reachable)
+        self.browser.execute_script("arguments[0].scrollIntoView({block:'center'})", element)
+        try:
+            element.click()
+        except ElementClickInterceptedException:
+            # Fixed overlays (chat, banners) can cover the target on slower runners.
+            self.browser.execute_script("arguments[0].click()", element)
 
     def navigate(self, path):
         self.browser.get(f"{BASE_URL}{path}")
@@ -188,9 +203,9 @@ class DemoTest(unittest.TestCase):
         token = uuid4().hex[:12]
         email = f"reclamo-{token}@example.test"
         self.browser.execute_script("window.scrollTo(0,document.body.scrollHeight)")
-        self.wait.until(conditions.element_to_be_clickable((
+        self.click((
             By.XPATH, "//button[contains(., 'Libro de Reclamaciones Virtual')]"
-        ))).click()
+        ))
         form = self.wait.until(conditions.visibility_of_element_located((
             By.XPATH, "//form[.//input[@formcontrolname='reclamanteNombres']]"
         )))

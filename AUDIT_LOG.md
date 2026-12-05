@@ -1209,3 +1209,8 @@ ivelSeleccionado, dynamic grade options, and flexible contact validator.
 - **Cambios:** el pie de privacidad añade "Finalidades de tus datos" (Admisión, Consultas, Libro de Reclamaciones, Analítica) con un enlace "Revocar esta finalidad" a `/privacidad/arco?tipo=REVOCACION&finalidad=…`, que precarga el tipo y el detalle del formulario ARCO. Selenium: `test_revocacion_por_finalidad_precarga_la_solicitud_arco` y `test_zz_limite_de_envios_responde_429` (última por orden alfabético; usa peticiones descartadas por el honeypot hasta ver 429).
 - **Verificación:** demo Docker con MySQL 8.4 y `DEMO_RATE_LIMIT_CAPACITY=20` (valor de CI): `python -m unittest discover -s e2e -v` → 11 pruebas, OK. `npm run build` OK (102 209 bytes gzip).
 - **Sigue sin ejecutarse:** Firefox (no instalado localmente) y los workflows de GitHub Actions (nada está commiteado). La revocación sigue siendo una solicitud ARCO atendida por secretaría, no un borrado automático.
+
+## Step 22.14: Primer CI en GitHub y ajuste de Selenium (5-dic-2026)
+- **Resultado:** run 47499224028: `unit-tests` OK; `selenium-mysql` 8/11 OK, fallaron chat web, reclamación y revocación por finalidad (timeout o clic interceptado en elementos de secciones diferidas).
+- **Cambio:** `click()` en `e2e/test_demo.py` espera la presencia del elemento, hace scroll hasta el final mientras no exista y lo centra antes del clic. Solo cambia la prueba, no el producto.
+- **Verificación:** pendiente del siguiente run; no reproducido en local. Firefox: sin resultado aún porque el job abortó antes.
