@@ -225,10 +225,19 @@ class PortalControllerTest {
     }
 
     @Test
+    void invitationOverActiveAccountRequiresExplicitReset() throws Exception {
+        var staff = login("secretaria.demo", "STAFF");
+        mvc.perform(staff.post("/staff/invitations", Map.of("accountCode", "FAM-DEMO-001")))
+                .andExpect(status().isConflict());
+        mvc.perform(staff.post("/staff/invitations", Map.of("accountCode", "FAM-DEMO-001", "restablecer", true)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void familyInvitationIsSingleUseAndRevokesPriorSession() throws Exception {
         var staff = login("secretaria.demo", "STAFF");
         var family = login("familia.demo", "FAMILY");
-        var invite = mvc.perform(staff.post("/staff/invitations", Map.of("accountCode", "FAM-DEMO-001")))
+        var invite = mvc.perform(staff.post("/staff/invitations", Map.of("accountCode", "FAM-DEMO-001", "restablecer", true)))
                 .andExpect(status().isOk()).andReturn();
         var token = mapper.readTree(invite.getResponse().getContentAsString()).path("token").asText();
         mvc.perform(postJson("/invite/setup", Map.of("token", token)))

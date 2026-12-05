@@ -67,7 +67,7 @@ final class PortalController {
                                @Pattern(regexp = "([A-Z0-9][A-Z0-9-]{0,39})?") String accountCode,
                                @Pattern(regexp = "([A-Z0-9][A-Z0-9-]{0,39})?") String studentCode) {}
     record MessageInput(@NotBlank @Size(max = 2_000) String body) {}
-    record FamilyInvitation(@NotBlank @Pattern(regexp = "[A-Z0-9][A-Z0-9-]{0,39}") String accountCode) {}
+    record FamilyInvitation(@NotBlank @Pattern(regexp = "[A-Z0-9][A-Z0-9-]{0,39}") String accountCode, Boolean restablecer) {}
     record InvitationToken(@NotBlank @Pattern(regexp = "[A-Za-z0-9_-]{43}") String token) {}
     record InvitationRedemption(@NotBlank @Pattern(regexp = "[A-Za-z0-9_-]{43}") String token,
                                 @NotBlank @Size(min = 12, max = 128) String password,
@@ -163,7 +163,7 @@ final class PortalController {
     @PostMapping(path = "/staff/invitations", consumes = MediaType.APPLICATION_JSON_VALUE)
     PortalInvitations.Issued inviteFamily(@Valid @RequestBody FamilyInvitation payload, HttpServletRequest request) {
         var actor = requireMutation(request, SECRETARIA);
-        return invitations.issueFamily(payload.accountCode(), actor.username());
+        return invitations.issueFamily(payload.accountCode(), actor.username(), Boolean.TRUE.equals(payload.restablecer()));
     }
 
     @PostMapping(path = "/staff/treasury/preview", consumes = MediaType.APPLICATION_JSON_VALUE)

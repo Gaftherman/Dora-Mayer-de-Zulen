@@ -214,11 +214,11 @@ export class StaffComponent {
     });
   }
 
-  invite(accountCode: string): Promise<void> {
+  invite(accountCode: string, restablecer = false): Promise<void> {
     return this.run(async account => {
       if (!accountCode) return;
       this.invitation.set(await this.api.post<{ token: string; expiresAt: string }>('/staff/invitations',
-        { accountCode }, account.csrf));
+        { accountCode, restablecer }, account.csrf));
     });
   }
 

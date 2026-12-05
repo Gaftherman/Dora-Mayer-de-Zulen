@@ -233,7 +233,7 @@
       </section>
       <section class="card" aria-labelledby="invitation-heading">
         <h2 id="invitation-heading">Invitar a una familia</h2>
-        <form method="post" aria-labelledby="invitation-heading" (submit)="$event.preventDefault(); invite(inviteFamily.value)">
+        <form method="post" aria-labelledby="invitation-heading" (submit)="$event.preventDefault(); invite(inviteFamily.value, resetAccess.checked)">
           <label for="invite-family">Familia</label>
           <select #inviteFamily id="invite-family" name="accountCode" (change)="invitation.set(null)" required>
             <option value="">Selecciona una familia</option>
@@ -241,6 +241,7 @@
               <option [value]="family.code">{{ family.name }} ({{ family.code }})</option>
             }
           </select>
+          <label class="checkbox"><input #resetAccess type="checkbox" name="restablecer" (change)="invitation.set(null)"> Restablecer acceso de una cuenta ya activa</label>
           <button type="submit" [disabled]="busy() || !data()">Generar código</button>
         </form>
         @if (invitation(); as invite) {

@@ -26,10 +26,15 @@ class PortalInvitations {
     record Setup(String username, String setupKey) {}
     record Invite(String username, PortalAccounts.Role role, String encryptedSecret) {}
 
-    Issued issueFamily(String accountCode, String actor) {
-        var username = jdbc.queryForList("""
-                SELECT username FROM portal_accounts WHERE role = 'FAMILY' AND account_code = ?
-                """, String.class, accountCode).stream().findFirst().orElseThrow(PortalInvitations::invalid);
+    Issued issueFamily(String accountCode, String actor, boolean reset) {
+        var account = jdbc.queryForList("""
+                SELECT username, enabled FROM portal_accounts WHERE role = 'FAMILY' AND account_code = ?
+                """, accountCode).stream().findFirst().orElseThrow(PortalInvitations::invalid);
+        var username = (String) account.get("username");
+        if (Boolean.TRUE.equals(account.get("enabled")) && !reset) {
+            throw new PortalError(HttpStatus.CONFLICT,
+                    "La cuenta ya está activa. Marca «Restablecer acceso» para emitir un código nuevo.");
+        }
         var token = PortalSecrets.token();
         var expiresAt = Instant.now().plus(VALIDITY);
         jdbc.update("""

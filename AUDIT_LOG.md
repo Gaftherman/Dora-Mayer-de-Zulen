@@ -1240,5 +1240,9 @@ ivelSeleccionado, dynamic grade options, and flexible contact validator.
 
 ## Step 22.19: Skeleton diferido y alcance de invitaciones (5-dic-2026)
 - **Cambio:** la tarjeta de comunicado (`latest-announcement-modal`) mantiene el hueco `h-24` y pinta el esqueleto solo tras 200 ms de espera (siempre visible en el HTML prerenderizado). Build Angular OK (ver salida abajo).
-- **Invitaciones:** sin cambios. La invitación ya se emite sobre la cuenta familiar (`account_code`), propietaria de sus estudiantes; no se añade vínculo por estudiante ni bloqueo sobre cuenta activa porque la reemisión sirve de recuperación de contraseña y un test la usa. Decisión pendiente de la dirección si se quiere un flujo de recuperación separado.
+- **Invitaciones (corregido en 22.20):** ver paso siguiente.
 - **Sin verificar:** el retardo de 200 ms no tiene prueba automática; 480/1280 en navegador exige token real de Facebook.
+
+## Step 22.20: Invitaciones sobre cuentas activas (5-dic-2026)
+- **Cambio:** `POST /staff/invitations` responde 409 si la cuenta familiar ya está activa (`enabled = TRUE`; las pendientes se crean deshabilitadas, ver `docs/portal-demo.md`) salvo `restablecer: true`. La bandeja de secretaría añade la casilla «Restablecer acceso de una cuenta ya activa». La invitación sigue ligada a la cuenta familiar (`account_code`), dueña de sus estudiantes; no se crea un vínculo adicional por estudiante.
+- **Verificación:** `mvn test` 69 pruebas, 0 fallos (nueva `invitationOverActiveAccountRequiresExplicitReset`; la prueba existente de recuperación ahora envía `restablecer`). Build Angular OK, 102 206 bytes gzip. Sin prueba en navegador de la casilla.
