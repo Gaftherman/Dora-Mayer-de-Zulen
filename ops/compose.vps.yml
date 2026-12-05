@@ -27,7 +27,7 @@ services:
     env_file: .backend.env
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      SPRING_JPA_HIBERNATE_DDL_AUTO: none
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/doramayer?serverTimezone=UTC
       TIDB_USER: portal
       TIDB_PASSWORD: ${MYSQL_PASSWORD:?required}

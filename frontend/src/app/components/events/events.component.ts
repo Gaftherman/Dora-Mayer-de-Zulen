@@ -253,6 +253,9 @@ import { BRAND } from '../../config/brand.config';
                                     <span>FB Oficial</span>
                                   </a>
                                 }
+                                @if (evento.syncedAt) {
+                                  <span class="text-[10px] text-slate-600">Sincronizado {{ evento.syncedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                                }
                               </div>
 
                               <h3 class="font-serif text-base sm:text-lg font-bold text-brand-navy group-hover:text-brand-action leading-snug line-clamp-2 transition-colors">

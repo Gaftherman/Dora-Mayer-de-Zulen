@@ -87,6 +87,7 @@ public class FacebookAnnouncements {
             e.setFecha(rs.getTimestamp("published_at").toInstant().atZone(ZoneId.of("America/Lima")).toLocalDate());
             e.setAnio(e.getFecha().getYear()); e.setTitulo("Comunicado del colegio");
             e.setContenido(message); e.setResumen(message.substring(0,Math.min(400,message.length())));
+            e.setSyncedAt(rs.getTimestamp("checked_at").toInstant().toString());
             e.setFacebookPostId(rs.getString("post_id")); e.setFacebookPermalink(rs.getString("permalink"));
             String media=rs.getString("object_prefix");
             if (media!=null) {

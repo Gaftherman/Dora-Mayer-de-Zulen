@@ -12,6 +12,8 @@ export interface EventModel {
   publicado: boolean;
   facebookPostId?: string;
   facebookPermalink?: string;
+  /** Instante ISO de la última sincronización con Facebook (solo comunicados). */
+  syncedAt?: string;
   createdAt?: string;
 }
 

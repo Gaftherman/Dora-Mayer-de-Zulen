@@ -1230,3 +1230,9 @@ ivelSeleccionado, dynamic grade options, and flexible contact validator.
 - **Resultado:** run 47501017938 (118efa1) en GitHub Actions: éxito. `unit-tests` y `selenium-mysql` (Chrome 11 escenarios + Firefox ARCO, analítica y móvil) en verde.
 - **Historial:** 58ef0c1 falló 3/11 (clic en secciones diferidas); dd05065 10/11; a848df9 falló por red (Maven Central) y, en el reintento, por el límite de envíos en Firefox; 118efa1 corrige con reinicio del backend.
 - **Pendiente:** PR #1 sigue en borrador, sin merge. 480/1280 en navegador requiere token real de Facebook.
+
+## Step 22.18: Cierre de pendientes del plan (5-dic-2026)
+- **Ya estaba hecho (verificado en código):** actuator solo expone `health` (`application.yml:82`); CTA deshabilitado `disabled:bg-slate-200 text-slate-700`; años de la API validados 1957..año+1 en `portal-api.service.ts` `getEventYears`; `fetchLatestAnnouncement` propaga el error; no quedan controladores `/api/v1/{matricula,libro-reclamaciones,contacto,eventos}`.
+- **Cambios:** se borran `ContactoService` y `EventoService` (sin referencias). `ddl-auto: validate` en `application.yml` y `ops/compose.vps.yml`. Comunicado con `syncedAt` (`Event` transitorio, `FacebookAnnouncements.latest`) y "Sincronizado dd/MM/yyyy HH:mm" en la tarjeta.
+- **Verificación:** `mvn test` 68 pruebas, 0 fallos; build Angular 102 207 bytes gzip. `validate` contra MySQL real: pendiente del CI (la demo arranca con Flyway + validate).
+- **No hecho:** vincular invitaciones a un estudiante (`PortalInvitations`) y bloquear la reemisión sobre cuenta activa (decisión previa: sirve de recuperación de contraseña); skeleton con retardo de 200 ms en la tarjeta de comunicado; 480/1280 en navegador (token real de Facebook).
