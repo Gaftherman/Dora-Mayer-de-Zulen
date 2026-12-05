@@ -451,7 +451,12 @@ class DemoTest(unittest.TestCase):
         self.wait_for_api()
         self.navigate("/")
         card = (By.XPATH, f"//div[@role='button'][@aria-label='Abrir comunicado: {title}']")
-        element = self.wait.until(conditions.presence_of_element_located(card))
+        def card_found(driver):
+            found = driver.find_elements(*card)
+            if not found:
+                driver.execute_script("window.scrollTo(0,document.body.scrollHeight)")  # sección con @defer
+            return found[0] if found else False
+        element = self.wait.until(card_found)
         self.browser.execute_script("arguments[0].scrollIntoView({block:'center'})", element)  # imágenes loading=lazy
         # La demo no sirve /media (el componente cae al marcador); se comprueba qué URL pidió el navegador.
         def requested(suffix):
