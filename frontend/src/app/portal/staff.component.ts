@@ -214,6 +214,12 @@ export class StaffComponent {
     });
   }
 
+  readonly inviteTarget = signal('');
+  readonly linkedStudents = computed(() => {
+    const family = (this.data()?.inviteFamilies ?? []).find(f => f.code === this.inviteTarget());
+    return family?.students || 'ninguno registrado';
+  });
+
   invite(accountCode: string, restablecer = false): Promise<void> {
     return this.run(async account => {
       if (!accountCode) return;

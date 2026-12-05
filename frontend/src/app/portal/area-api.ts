@@ -77,7 +77,7 @@ export interface StaffView {
   announcements: Announcement[];
   families: { code: string; name: string }[];
   students: Student[];
-  inviteFamilies: { code: string; name: string }[];
+  inviteFamilies: { code: string; name: string; students: string | null }[];
 }
 
 export interface FamilyView {

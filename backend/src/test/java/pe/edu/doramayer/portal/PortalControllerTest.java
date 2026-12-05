@@ -225,6 +225,15 @@ class PortalControllerTest {
     }
 
     @Test
+    void inviteOptionsListLinkedStudents() throws Exception {
+        var staff = login("secretaria.demo", "STAFF");
+        mvc.perform(MockMvcRequestBuilders.get(API + "/staff").cookie(staff.cookie()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.inviteFamilies[?(@.code=='FAM-DEMO-001')].students")
+                        .value("ALU-DEMO-001, ALU-DEMO-002"));
+    }
+
+    @Test
     void invitationOverActiveAccountRequiresExplicitReset() throws Exception {
         var staff = login("secretaria.demo", "STAFF");
         mvc.perform(staff.post("/staff/invitations", Map.of("accountCode", "FAM-DEMO-001")))

@@ -18,6 +18,7 @@ class PortalAnnouncements {
     record Announcement(long id, String title, String body, Instant publishedAt, String accountCode,
                         String studentCode) {}
     record FamilyOption(String code, String name) {}
+    record InviteOption(String code, String name, String students) {}
     record StudentOption(String code, String accountCode, String name) {}
 
     List<Announcement> forFamily(String accountCode, String studentCode) {
@@ -44,6 +45,17 @@ class PortalAnnouncements {
                 WHERE role = 'FAMILY' AND account_code IS NOT NULL AND (enabled = TRUE OR ?)
                 ORDER BY display_name, account_code
                 """, (rs, i) -> new FamilyOption(rs.getString("account_code"), rs.getString("display_name")), includeDisabled);
+    }
+
+    /** Familias invitables con los estudiantes vinculados, también en cuentas aún deshabilitadas. */
+    List<InviteOption> inviteOptions() {
+        return jdbc.query("""
+                SELECT a.account_code, a.display_name,
+                       (SELECT GROUP_CONCAT(s.display_name ORDER BY s.student_code SEPARATOR ', ')
+                          FROM portal_students s WHERE s.account_code = a.account_code) AS students
+                FROM portal_accounts a WHERE a.role = 'FAMILY' AND a.account_code IS NOT NULL
+                ORDER BY a.display_name, a.account_code
+                """, (rs, i) -> new InviteOption(rs.getString(1), rs.getString(2), rs.getString(3)));
     }
 
     List<StudentOption> students(String accountCode) {

@@ -59,7 +59,7 @@ final class PortalController {
                       List<PortalTreasury.Balance> balances, List<PortalAnnouncements.Announcement> announcements) {}
     record StaffView(List<PortalChatService.Summary> conversations, List<PortalTreasury.ImportReceipt> imports,
                      List<PortalAnnouncements.Announcement> announcements, List<PortalAnnouncements.FamilyOption> families,
-                     List<PortalAnnouncements.StudentOption> students, List<PortalAnnouncements.FamilyOption> inviteFamilies) {}
+                     List<PortalAnnouncements.StudentOption> students, List<PortalAnnouncements.InviteOption> inviteFamilies) {}
     record TreasuryFile(@Size(max = 120_000) String csv, @Size(max = 160_000) String xlsx) {}
     record TreasuryConfirmation(@Valid @NotNull TreasuryFile file,
                                 @NotBlank @Pattern(regexp = "[A-Za-z0-9_-]{43}") String token) {}
@@ -135,7 +135,7 @@ final class PortalController {
         var role = accounts.require(cookie(request, SESSION), null).account().role();
         if (role == SECRETARIA) {
             return new StaffView(chat.inbox(), List.of(), announcements.forStaff(), announcements.families(false),
-                    announcements.students(null), announcements.families(true));
+                    announcements.students(null), announcements.inviteOptions());
         }
         if (role == TESORERIA) {
             return new StaffView(List.of(), treasury.receipts(), List.of(), List.of(), List.of(), List.of());

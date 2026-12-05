@@ -1246,3 +1246,8 @@ ivelSeleccionado, dynamic grade options, and flexible contact validator.
 ## Step 22.20: Invitaciones sobre cuentas activas (5-dic-2026)
 - **Cambio:** `POST /staff/invitations` responde 409 si la cuenta familiar ya está activa (`enabled = TRUE`; las pendientes se crean deshabilitadas, ver `docs/portal-demo.md`) salvo `restablecer: true`. La bandeja de secretaría añade la casilla «Restablecer acceso de una cuenta ya activa». La invitación sigue ligada a la cuenta familiar (`account_code`), dueña de sus estudiantes; no se crea un vínculo adicional por estudiante.
 - **Verificación:** `mvn test` 69 pruebas, 0 fallos (nueva `invitationOverActiveAccountRequiresExplicitReset`; la prueba existente de recuperación ahora envía `restablecer`). Build Angular OK, 102 206 bytes gzip. Sin prueba en navegador de la casilla.
+
+## Step 22.21: Estudiantes vinculados visibles al invitar (5-dic-2026)
+- **Cambio:** `PortalAnnouncements.inviteOptions()` devuelve cada familia con sus estudiantes (`GROUP_CONCAT`), también en cuentas aún deshabilitadas; `StaffView.inviteFamilies` lo expone y la bandeja muestra «Estudiantes vinculados: …» al elegir familia antes de generar el código.
+- **Verificación:** `mvn test` 70 pruebas, 0 fallos (nueva `inviteOptionsListLinkedStudents`). Build Angular OK, 102 209 bytes gzip. El texto en el navegador no tiene prueba de Selenium.
+- **No hecho:** 480/1280 en navegador real. Exigiría activar la integración de Facebook en la demo y enviar un token a graph.facebook.com desde el CI; se mantiene cubierto por `FacebookAnnouncementsTest` (servidor simulado) y el build.
