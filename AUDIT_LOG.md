@@ -1257,3 +1257,4 @@ ivelSeleccionado, dynamic grade options, and flexible contact validator.
 - **Verificación:** pendiente del run de CI; no ejecutada en local.
 - **Resultado run 47505573973 (fb7b520):** la prueba falló: la demo no sirve `/media`, la imagen daba 404 y el componente cayó al marcador `placeholder_evento.svg`. Se cambia la comprobación a las URLs que el navegador pidió (`performance` resource entries): tarjeta 480 sin pedir 1280, y 1280 al abrir el modal.
 - **Resultado run 47506092871 (9ba062e):** la tarjeta no apareció: la sección de comunicados usa `@defer` y la espera no desplazaba la página. La prueba baja hasta que la tarjeta existe.
+- **Resultado run 47506571599 (aa7810e):** éxito. `unit-tests`, Selenium en Chrome (12 escenarios, incluido 480/1280) y Firefox (3 escenarios) en verde. Cubre qué URL pide el navegador en tarjeta y modal; sigue sin comprobar el archivo real ni la conexión con Facebook (requiere token institucional).
