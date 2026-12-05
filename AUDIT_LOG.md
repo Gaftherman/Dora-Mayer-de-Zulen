@@ -1219,3 +1219,9 @@ ivelSeleccionado, dynamic grade options, and flexible contact validator.
 - **Resultado:** run 47499840870 (dd05065): `unit-tests` OK; Selenium 10/11. Falló solo la revocación por finalidad: el segundo clic (enlace a ARCO) usaba `.click()` directo y quedó interceptado.
 - **Cambio:** ese clic pasa por el helper `click()`. Solo prueba.
 - **Verificación:** pendiente del siguiente run.
+
+## Step 22.16: Tercer CI y Firefox (5-dic-2026)
+- **Resultado:** run 47500340058 intento 1: falló la descarga de `spring-boot-starter-parent` desde Maven Central durante `docker build` (red del runner). Intento 2: Chrome sin fallos; Firefox: falló `test_solicitud_arco_se_registra_con_plazo` (espera de `[role=status]`).
+- **Causa probable (no confirmada):** `test_zz_limite_de_envios_responde_429` vacía el cubo por IP y el paso de Firefox empieza con él agotado.
+- **Cambio:** `demo-e2e.yml` reinicia el backend y espera `/api/levels` antes del paso de Firefox.
+- **Verificación:** pendiente del siguiente run.

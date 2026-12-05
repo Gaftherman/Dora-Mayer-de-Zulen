@@ -110,11 +110,14 @@ jobs:
       - name: Ejecutar Firefox (ARCO, analítica y móvil)
         env:
           E2E_BROWSER: firefox
-        run: >
-          python -m unittest discover -s e2e -v
-          -k test_solicitud_arco_se_registra_con_plazo
-          -k test_sin_eleccion_no_se_cargan_scripts_de_analitica
-          -k test_movil_360_sin_desbordamiento_horizontal
+        run: |
+          # La última prueba de Chrome agota el límite de envíos por IP; el reinicio vacía los cubos en memoria.
+          docker compose restart dora-mayer-backend
+          for _ in $(seq 1 40); do curl -fsS http://127.0.0.1:4200/api/levels >/dev/null && break; sleep 3; done
+          python -m unittest discover -s e2e -v \
+            -k test_solicitud_arco_se_registra_con_plazo \
+            -k test_sin_eleccion_no_se_cargan_scripts_de_analitica \
+            -k test_movil_360_sin_desbordamiento_horizontal
       - name: Guardar diagnóstico de la demo
         if: failure()
         run: |
