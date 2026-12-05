@@ -451,13 +451,18 @@ class DemoTest(unittest.TestCase):
         self.wait_for_api()
         self.navigate("/")
         card = (By.XPATH, f"//div[@role='button'][@aria-label='Abrir comunicado: {title}']")
+        element = self.wait.until(conditions.presence_of_element_located(card))
+        self.browser.execute_script("arguments[0].scrollIntoView({block:'center'})", element)  # imágenes loading=lazy
+        # La demo no sirve /media (el componente cae al marcador); se comprueba qué URL pidió el navegador.
+        def requested(suffix):
+            return self.browser.execute_script(
+                "return performance.getEntriesByType('resource').map(e => e.name).filter(n => n.endsWith(arguments[0]))",
+                suffix)
+        self.wait.until(lambda _: requested("/media/e2e/photo-480.webp"))
+        self.assertFalse(requested("/media/e2e/photo-1280.webp"), "la tarjeta no debe pedir la variante 1280")
         self.click(card)
-        image = self.wait.until(conditions.presence_of_element_located(
-            (By.XPATH, f"//div[@role='button'][@aria-label='Abrir comunicado: {title}']//img")))
-        self.assertTrue(image.get_attribute("src").endswith("/media/e2e/photo-480.webp"), image.get_attribute("src"))
-        dialog = self.wait.until(conditions.visibility_of_element_located((By.CSS_SELECTOR, '[role="dialog"]')))
-        full = dialog.find_element(By.CSS_SELECTOR, "img")
-        self.assertTrue(full.get_attribute("src").endswith("/media/e2e/photo-1280.webp"), full.get_attribute("src"))
+        self.wait.until(conditions.visibility_of_element_located((By.CSS_SELECTOR, '[role="dialog"]')))
+        self.wait.until(lambda _: requested("/media/e2e/photo-1280.webp"))
 
     def test_zz_limite_de_envios_responde_429(self):
         # Última prueba (orden alfabético): agota el cubo por IP con peticiones que el honeypot descarta.
