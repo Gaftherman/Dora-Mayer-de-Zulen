@@ -29,7 +29,43 @@ public class ContactMessage {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    @Column(name = "acepta_datos", nullable = false)
+    private boolean aceptaDatos;
+
+    @Column(name = "notice_version", length = 20)
+    private String noticeVersion;
+
+    @Column(name = "consent_timestamp")
+    private LocalDateTime consentTimestamp;
+
+    @Column(name = "ip_address", length = 45)
+    private String ipAddress;
+
+    @Column(name = "user_agent", length = 512)
+    private String userAgent;
+
+    @Column(name = "idempotency_key", length = 36, updatable = false, unique = true)
+    private String idempotencyKey;
+
+    @Column(name = "idempotency_fingerprint", length = 64, updatable = false)
+    private String idempotencyFingerprint;
+
     public ContactMessage() {}
+
+    public boolean isAceptaDatos() { return aceptaDatos; }
+    public void setAceptaDatos(boolean aceptaDatos) { this.aceptaDatos = aceptaDatos; }
+    public String getNoticeVersion() { return noticeVersion; }
+    public void setNoticeVersion(String noticeVersion) { this.noticeVersion = noticeVersion; }
+    public LocalDateTime getConsentTimestamp() { return consentTimestamp; }
+    public void setConsentTimestamp(LocalDateTime consentTimestamp) { this.consentTimestamp = consentTimestamp; }
+    public String getIpAddress() { return ipAddress; }
+    public void setIpAddress(String ipAddress) { this.ipAddress = ipAddress; }
+    public String getUserAgent() { return userAgent; }
+    public void setUserAgent(String userAgent) { this.userAgent = userAgent; }
+    public String getIdempotencyKey() { return idempotencyKey; }
+    public void setIdempotencyKey(String idempotencyKey) { this.idempotencyKey = idempotencyKey; }
+    public String getIdempotencyFingerprint() { return idempotencyFingerprint; }
+    public void setIdempotencyFingerprint(String idempotencyFingerprint) { this.idempotencyFingerprint = idempotencyFingerprint; }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

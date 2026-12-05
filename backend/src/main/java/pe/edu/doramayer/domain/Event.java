@@ -45,6 +45,10 @@ public class Event {
     @Column(name = "facebook_permalink", length = 350)
     private String facebookPermalink;
 
+    /** Instante UTC de la última sincronización con Facebook; no se persiste. */
+    @jakarta.persistence.Transient
+    private String syncedAt;
+
     @Column(name = "anio", nullable = false)
     private Integer anio = 2026;
 
@@ -86,10 +90,12 @@ public class Event {
     public String getFacebookPostId() { return facebookPostId; }
     public void setFacebookPostId(String facebookPostId) { this.facebookPostId = facebookPostId; }
 
+    public String getSyncedAt() { return syncedAt; }
+    public void setSyncedAt(String syncedAt) { this.syncedAt = syncedAt; }
     public String getFacebookPermalink() { return facebookPermalink; }
     public void setFacebookPermalink(String facebookPermalink) { this.facebookPermalink = facebookPermalink; }
 
-    public Integer getAnio() { return anio; }
+    public Integer getAnio() { return fecha == null ? anio : fecha.getYear(); }
     public void setAnio(Integer anio) { this.anio = anio; }
 
     public String getImagenes() { return imagenes; }

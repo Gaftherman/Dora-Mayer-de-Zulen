@@ -8,7 +8,6 @@ import { HistoryComponent } from './components/history/history.component';
 import { TestimonialsComponent } from './components/testimonials/testimonials.component';
 import { EventsComponent } from './components/events/events.component';
 import { ContactFooterComponent } from './components/contact-footer/contact-footer.component';
-import { WhatsappWidgetComponent } from './components/whatsapp-widget/whatsapp-widget.component';
 import { LatestAnnouncementModalComponent } from './components/latest-announcement-modal/latest-announcement-modal.component';
 
 @Component({
@@ -24,7 +23,6 @@ import { LatestAnnouncementModalComponent } from './components/latest-announceme
     TestimonialsComponent,
     EventsComponent,
     ContactFooterComponent,
-    WhatsappWidgetComponent,
     LatestAnnouncementModalComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,55 +36,71 @@ import { LatestAnnouncementModalComponent } from './components/latest-announceme
         <!-- Hero Section Crítica (Carga Inmediata) -->
         <app-hero></app-hero>
 
-        <!-- Secciones Diferidas (@defer on idle; on viewport) para optimizar el bundle inicial -->
-        @defer (on idle; on viewport) {
+        <!-- Último comunicado: ventana emergente que se abre sola, una vez por sesión, al quedar la página inactiva -->
+        @defer (on idle) {
+          <app-latest-announcement-modal></app-latest-announcement-modal>
+        }
+
+        <!-- Secciones diferidas por viewport; cada placeholder conserva id, altura y texto clave (SSG) -->
+        @defer (on viewport) {
           <!-- Fusión Estudio, Trabajo, Amistad + Indicadores Institucionales -->
           <app-counters></app-counters>
         } @placeholder {
-          <div class="h-40 bg-slate-50 animate-pulse"></div>
+          <div id="propuesta" class="h-[1880px] lg:h-[960px] bg-slate-50 animate-pulse motion-reduce:animate-none"></div>
         }
 
-        @defer (on idle; on viewport) {
+        @defer (on viewport) {
           <!-- Niveles Educativos (Inicial, Primaria, Secundaria) con Modal Centrado -->
           <app-levels></app-levels>
         } @placeholder {
-          <div class="h-80 bg-white animate-pulse"></div>
+          <div id="niveles" class="min-h-[1530px] lg:min-h-[760px] bg-white px-4 py-12">
+            <div class="max-w-7xl mx-auto">
+              <h2 class="font-serif text-2xl font-bold text-[#0F296B]">Niveles educativos</h2>
+              <ul class="mt-3 text-sm text-slate-700 space-y-1">
+                <li><strong>Inicial</strong> · 3, 4 y 5 años</li>
+                <li><strong>Primaria</strong> · 1° a 6° grado</li>
+                <li><strong>Secundaria</strong> · 1° a 5° año</li>
+              </ul>
+            </div>
+          </div>
         }
 
-        @defer (on idle; on viewport) {
+        @defer (on viewport) {
           <!-- Historia, Fundadores y Línea de Tiempo -->
           <app-history></app-history>
         } @placeholder {
-          <div class="h-80 bg-[#F4F6FB] animate-pulse"></div>
+          <div id="historia" class="h-[1950px] lg:h-[1040px] bg-[#F4F6FB] animate-pulse motion-reduce:animate-none"></div>
         }
 
-        @defer (on idle; on viewport) {
+        @defer (on viewport) {
           <!-- Voces de la Familia Mayerina (Testimonios) -->
           <app-testimonials></app-testimonials>
         } @placeholder {
-          <div class="h-60 bg-white animate-pulse"></div>
+          <div id="testimonios" class="h-[820px] bg-white animate-pulse motion-reduce:animate-none"></div>
         }
 
-        @defer (on idle; on viewport) {
+        @defer (on viewport) {
           <!-- Comunicados y Eventos Oficiales -->
           <app-events></app-events>
         } @placeholder {
-          <div class="h-60 bg-[#F4F6FB] animate-pulse"></div>
+          <div id="eventos" class="h-[1020px] lg:h-[940px] bg-[#F4F6FB] animate-pulse motion-reduce:animate-none"></div>
         }
 
-        @defer (on idle; on viewport) {
+        @defer (on viewport) {
           <!-- Contacto, Ubicación y Libro de Reclamaciones Indecopi -->
           <app-contact-footer></app-contact-footer>
         } @placeholder {
-          <div class="h-80 bg-white animate-pulse"></div>
+          <!-- Mismos ids que el footer real: el enlace #libro-reclamaciones funciona antes de cargar -->
+          <div id="contacto" class="min-h-[1700px] lg:min-h-[1100px] bg-white px-4 py-12">
+            <div id="libro-reclamaciones" class="max-w-7xl mx-auto text-sm text-slate-700 space-y-1">
+              <h2 class="font-serif text-2xl font-bold text-[#0F296B]">Contacto y Libro de Reclamaciones</h2>
+              <p>Calle Ricardo Bentín 749, Urb. Ventura Rossi, Rímac, Lima · (01) 4815770 · WhatsApp +51 966 057 981</p>
+              <p>secretaria&#64;doramayerdezulen.edu.pe · doramayer1957&#64;gmail.com</p>
+              <p>Libro de Reclamaciones Virtual: se abre automáticamente al cargar esta sección.</p>
+            </div>
+          </div>
         }
       </main>
-
-      <!-- Asistente Flotante de WhatsApp -->
-      <app-whatsapp-widget></app-whatsapp-widget>
-
-      <!-- Tarjeta Emergente con Marco Grueso del Último Comunicado Oficial (Facebook) -->
-      <app-latest-announcement-modal></app-latest-announcement-modal>
 
     </div>
   `

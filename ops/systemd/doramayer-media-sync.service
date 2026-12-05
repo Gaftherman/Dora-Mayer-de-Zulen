@@ -1,0 +1,11 @@
+[Unit]
+Description=Sync Facebook announcements and prepare media derivatives
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/doramayer/media.env
+WorkingDirectory=/opt/doramayer/ops/media
+ExecStart=/usr/bin/python3 /opt/doramayer/ops/media/sync.py
+MemoryMax=256M
+UMask=0077

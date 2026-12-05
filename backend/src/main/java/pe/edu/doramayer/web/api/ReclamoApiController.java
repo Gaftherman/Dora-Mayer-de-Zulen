@@ -1,67 +1,48 @@
 package pe.edu.doramayer.web.api;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindException;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import pe.edu.doramayer.domain.Reclamo;
 import pe.edu.doramayer.dto.ApiResponse;
-import pe.edu.doramayer.repository.ReclamoRepository;
+import pe.edu.doramayer.service.RegistrarReclamoService;
 import pe.edu.doramayer.web.api.dto.ReclamoRequest;
 
-import java.time.Year;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/reclamos")
 public class ReclamoApiController {
 
-    private final ReclamoRepository reclamoRepository;
+    private final RegistrarReclamoService service;
 
-    public ReclamoApiController(ReclamoRepository reclamoRepository) {
-        this.reclamoRepository = reclamoRepository;
+    public ReclamoApiController(RegistrarReclamoService service) {
+        this.service = service;
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<Map<String, Object>>> submitReclamo(@Valid @RequestBody ReclamoRequest request) {
-        // Honeypot check
+    public ResponseEntity<ApiResponse<Map<String, Object>>> submitReclamo(
+            @Valid @RequestBody ReclamoRequest request, BindingResult validation,
+            HttpServletRequest servletRequest,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) throws BindException {
         if (request.website() != null && !request.website().isBlank()) {
             return ResponseEntity.ok(ApiResponse.ok("Reclamación procesada", Map.of()));
         }
+        if (validation.hasErrors()) {
+            throw new BindException(validation);
+        }
 
-        int currentYear = Year.now().getValue();
-        String prefix = String.format("DMS-LR-%d-", currentYear);
-        long count = reclamoRepository.countByPrefix(prefix);
-        String correlativo = String.format("%s%04d", prefix, count + 1);
-
-        Reclamo reclamo = new Reclamo();
-        reclamo.setCodigoReclamacion(correlativo);
-        reclamo.setReclamanteNombres(request.reclamanteNombres().trim());
-        reclamo.setReclamanteApellidos(request.reclamanteApellidos().trim());
-        reclamo.setReclamanteDocumento(request.reclamanteDocumento().trim());
-        reclamo.setReclamanteTelefono(request.reclamanteTelefono().trim());
-        reclamo.setReclamanteCorreo(request.reclamanteCorreo().trim().toLowerCase());
-        reclamo.setReclamanteDomicilio(request.reclamanteDomicilio().trim());
-        reclamo.setAlumnoAfectado(request.alumnoAfectado() != null ? request.alumnoAfectado().trim() : null);
-        reclamo.setTipoAccion(request.tipoAccion().trim().toUpperCase());
-        reclamo.setDescripcionBienServicio(request.descripcionBienServicio().trim());
-        reclamo.setDetalle(request.detalle().trim());
-        reclamo.setPedido(request.pedido().trim());
-        reclamo.setEstado("PENDIENTE");
-
-        Reclamo saved = reclamoRepository.save(reclamo);
-
-        String mensaje = String.format(
-                "Su %s ha sido registrado formalmente bajo el código %s. Conforme a la normativa de Indecopi (D.S. 011-2011-PCM), recibirá respuesta en un plazo no mayor a 15 días hábiles al correo proporcionado.",
-                saved.getTipoAccion(),
-                saved.getCodigoReclamacion()
-        );
-
-        return ResponseEntity.ok(ApiResponse.ok(
-                mensaje,
-                Map.of(
-                        "codigoReclamacion", saved.getCodigoReclamacion(),
-                        "fechaRegistro", saved.getCreatedAt()
-                )
-        ));
+        Reclamo saved = service.registrar(request, servletRequest.getRemoteAddr(), servletRequest.getHeader("User-Agent"),
+                idempotencyKey);
+        String mensaje = "Su %s se registró con el código %s. La fecha límite de respuesta es el %s."
+                .formatted(saved.getTipoAccion(), saved.getCodigoReclamacion(), saved.getFechaLimiteRespuesta());
+        return ResponseEntity.ok(ApiResponse.ok(mensaje, Map.of(
+                "codigoReclamacion", saved.getCodigoReclamacion(),
+                "fechaRegistro", saved.getCreatedAt(),
+                "fechaLimiteRespuesta", saved.getFechaLimiteRespuesta()
+        )));
     }
 }

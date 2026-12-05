@@ -44,7 +44,7 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
@@ -52,6 +52,11 @@ spring:
           batch_size: 25
           time_zone: America/Lima
     show-sql: false
+
+  flyway:
+    # Existing installations were initialized by the consolidated schema.sql.
+    baseline-on-migrate: true
+    baseline-version: 8
 
   # ============================================================================
   # CAFFEINE CACHE MANAGER
@@ -74,7 +79,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health
   endpoint:
     health:
       show-details: when_authorized

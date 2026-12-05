@@ -1,0 +1,27 @@
+{$API_HOST} {
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+    }
+    request_body {
+        max_size 2MB
+    }
+    handle /api/webhooks/meta {
+        reverse_proxy backend:8080 {
+            header_up -X-School-Client-IP
+        }
+    }
+    @fromPages {
+        path /api/*
+        header X-School-Proxy {$ORIGIN_PROXY_TOKEN}
+    }
+    handle @fromPages {
+        reverse_proxy backend:8080 {
+            header_up X-Forwarded-For {http.request.header.X-School-Client-IP}
+            header_up -X-School-Client-IP
+            header_up -X-School-Proxy
+        }
+    }
+    respond 404
+}

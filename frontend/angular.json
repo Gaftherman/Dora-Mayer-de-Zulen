@@ -23,6 +23,8 @@
             "outputPath": "dist/dora-mayer-portal",
             "index": "src/index.html",
             "browser": "src/main.ts",
+            "server": "src/main.server.ts",
+            "prerender": { "discoverRoutes": false, "routesFile": "prerender-routes.txt" },
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
             "assets": [
@@ -51,7 +53,7 @@
                 }
               ],
               "outputHashing": "all",
-              "optimization": true,
+              "optimization": { "scripts": true, "styles": { "minify": true, "inlineCritical": false }, "fonts": false },
               "sourceMap": false,
               "namedChunks": false
             },

@@ -21,6 +21,9 @@ public class CacheConfig {
     public static final String CACHE_NIVELES = "nivelesCache";
     public static final String CACHE_TALLERES = "talleresCache";
     public static final String CACHE_STATS = "statsCache";
+    public static final String CACHE_PUBLIC_EVENTS = "publicEvents";
+    public static final String CACHE_PUBLIC_LEVELS = "publicLevels";
+    public static final String CACHE_TESTIMONIALS = "publicTestimonials";
 
     @Bean
     public CacheManager cacheManager() {
@@ -29,7 +32,10 @@ public class CacheConfig {
                 CACHE_EVENTOS,
                 CACHE_NIVELES,
                 CACHE_TALLERES,
-                CACHE_STATS
+                CACHE_STATS,
+                CACHE_PUBLIC_EVENTS,
+                CACHE_PUBLIC_LEVELS,
+                CACHE_TESTIMONIALS
         ));
         cacheManager.setCaffeine(Caffeine.newBuilder()
                 .initialCapacity(100)

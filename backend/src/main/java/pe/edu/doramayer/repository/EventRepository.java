@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import pe.edu.doramayer.domain.Event;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,12 +17,15 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     List<Event> findByPublicadoTrueOrderByFechaDesc();
     List<Event> findByPublicadoTrueAndTipoIgnoreCaseOrderByFechaDesc(String tipo);
 
-    List<Event> findByAnioAndPublicadoTrueOrderByFechaDesc(Integer anio);
-    List<Event> findByAnioAndTipoIgnoreCaseAndPublicadoTrueOrderByFechaDesc(Integer anio, String tipo);
+    List<Event> findByFechaBetweenAndPublicadoTrueOrderByFechaDesc(LocalDate desde, LocalDate hasta);
+    List<Event> findByFechaBetweenAndTipoIgnoreCaseAndPublicadoTrueOrderByFechaDesc(
+            LocalDate desde, LocalDate hasta, String tipo);
 
     Optional<Event> findFirstByPublicadoTrueAndTipoIgnoreCaseOrderByFechaDesc(String tipo);
     Optional<Event> findFirstByPublicadoTrueOrderByFechaDesc();
 
-    @Query("SELECT DISTINCT e.anio FROM Event e WHERE e.publicado = true ORDER BY e.anio DESC")
+    Optional<Event> findByIdAndPublicadoTrue(Long id);
+
+    @Query("SELECT DISTINCT year(e.fecha) FROM Event e WHERE e.publicado = true ORDER BY year(e.fecha) DESC")
     List<Integer> findDistinctYears();
 }

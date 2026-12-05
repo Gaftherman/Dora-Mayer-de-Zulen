@@ -1,0 +1,6 @@
+[Unit]
+Description=Fail when the last off-site backup is older than 26 hours
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/doramayer/backup.env
+ExecStart=/bin/bash /opt/doramayer/ops/check-backup-age.sh

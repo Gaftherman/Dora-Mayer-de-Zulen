@@ -1,6 +1,7 @@
 package pe.edu.doramayer.application.usecase.matricula;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import pe.edu.doramayer.application.dto.ApiResponseDto;
 import pe.edu.doramayer.application.dto.RegistrarLeadCommand;
@@ -21,7 +22,7 @@ public class RegistrarLeadUseCase {
         this.notificationPort = notificationPort;
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public ApiResponseDto<LeadMatricula> execute(RegistrarLeadCommand cmd, String clientIp, String userAgent) {
         if (cmd.isBot()) {
             return ApiResponseDto.error("Petición rechazada por filtros de seguridad.");

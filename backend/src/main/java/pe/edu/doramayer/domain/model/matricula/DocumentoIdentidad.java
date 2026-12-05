@@ -31,14 +31,14 @@ public final class DocumentoIdentidad implements Serializable {
 
         if ("DNI".equals(tipoUpper)) {
             if (!DNI_PATTERN.matcher(numTrim).matches()) {
-                throw new DomainValidationException("El DNI debe tener exactamente 8 dígitos numéricos: " + numTrim);
+                throw new DomainValidationException("El DNI debe tener exactamente 8 dígitos numéricos.");
             }
         } else if ("CE".equals(tipoUpper)) {
             if (!CE_PATTERN.matcher(numTrim).matches()) {
-                throw new DomainValidationException("El Carné de Extranjería debe tener entre 9 y 12 caracteres alfanuméricos: " + numTrim);
+                throw new DomainValidationException("El Carné de Extranjería debe tener entre 9 y 12 caracteres alfanuméricos.");
             }
         } else {
-            throw new DomainValidationException("Tipo de documento no admitido: " + tipo + ". Solo se acepta DNI o CE.");
+            throw new DomainValidationException("Tipo de documento no admitido. Solo se acepta DNI o CE.");
         }
 
         this.tipo = tipoUpper;

@@ -22,7 +22,7 @@ public final class TelefonoCelular implements Serializable {
         }
         String clean = numero.replaceAll("[^0-9]", "");
         if (!CELULAR_PATTERN.matcher(clean).matches()) {
-            throw new DomainValidationException("El celular debe tener 9 dígitos y comenzar con 9: " + numero);
+            throw new DomainValidationException("El celular debe tener 9 dígitos y comenzar con 9.");
         }
         this.numero = clean;
     }

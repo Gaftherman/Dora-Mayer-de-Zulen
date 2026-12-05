@@ -4,14 +4,17 @@ import {
   HostListener,
   OnDestroy,
   OnInit,
+  PLATFORM_ID,
   computed,
   inject,
   signal
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { finalize } from 'rxjs';
 import { OutlineIconComponent } from '../icon/outline-icon.component';
 import { PortalApiService } from '../../services/portal-api.service';
 import { EventModel } from '../../models/portal.models';
+import { BRAND } from '../../config/brand.config';
 
 @Component({
   selector: 'app-events',
@@ -19,17 +22,17 @@ import { EventModel } from '../../models/portal.models';
   imports: [CommonModule, OutlineIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section id="eventos" class="py-20 bg-[#F4F6FB] border-b border-[#0F296B]/15 select-none">
+    <section id="eventos" class="py-20 bg-[#F4F6FB] border-b border-brand-navy/15">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
         <!-- Header de Sección -->
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 pb-6 border-b border-[#0F296B]/15">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 pb-6 border-b border-brand-navy/15">
           <div class="space-y-2 max-w-2xl">
-            <div class="inline-flex items-center space-x-2 bg-white text-[#0F296B] font-sans text-xs uppercase px-3.5 py-1.5 font-bold tracking-wider rounded-full border border-[#0F296B]/15 shadow-2xs">
-              <span class="w-2 h-2 rounded-full bg-[#FBB600] shrink-0"></span>
+            <div class="inline-flex items-center space-x-2 bg-white text-brand-navy font-sans text-xs uppercase px-3.5 py-1.5 font-bold tracking-wider rounded-full border border-brand-navy/15 shadow-2xs">
+              <span class="w-2 h-2 rounded-full bg-brand-gold shrink-0"></span>
               <span>Boletín y publicaciones oficiales</span>
             </div>
-            <h2 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F296B] tracking-tight">
+            <h2 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-brand-navy tracking-tight">
               Comunicados, Eventos y Noticias
             </h2>
             <p class="font-sans text-sm text-slate-600 leading-relaxed font-normal">
@@ -42,7 +45,7 @@ import { EventModel } from '../../models/portal.models';
             <button
               type="button"
               (click)="setViewMode('grid')"
-              [class]="viewMode() === 'grid' ? 'bg-[#0F296B] text-white shadow-xs' : 'text-slate-600 hover:text-[#0F296B] hover:bg-slate-50'"
+              [class]="viewMode() === 'grid' ? 'bg-brand-navy text-white shadow-xs' : 'text-slate-600 hover:text-brand-navy hover:bg-slate-50'"
               class="px-3 py-1.5 rounded text-xs font-bold font-sans uppercase flex items-center gap-1.5 transition-all cursor-pointer"
               title="Vista en tarjetas y carrusel"
             >
@@ -52,7 +55,7 @@ import { EventModel } from '../../models/portal.models';
             <button
               type="button"
               (click)="setViewMode('list')"
-              [class]="viewMode() === 'list' ? 'bg-[#0F296B] text-white shadow-xs' : 'text-slate-600 hover:text-[#0F296B] hover:bg-slate-50'"
+              [class]="viewMode() === 'list' ? 'bg-brand-navy text-white shadow-xs' : 'text-slate-600 hover:text-brand-navy hover:bg-slate-50'"
               class="px-3 py-1.5 rounded text-xs font-bold font-sans uppercase flex items-center gap-1.5 transition-all cursor-pointer"
               title="Vista en formato de lista cronológica"
             >
@@ -63,14 +66,14 @@ import { EventModel } from '../../models/portal.models';
         </div>
 
         <!-- Barra de Filtros: Categorías y Años Históricos -->
-        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 bg-white/70 backdrop-blur-xs p-4 rounded-lg border border-slate-200">
+        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 bg-white/70 p-4 rounded-lg border border-slate-200">
           <!-- Filtro de Tipo / Categoría -->
           <div class="flex items-center gap-2 flex-wrap">
             <span class="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1">Tipo:</span>
             <button
               type="button"
               (click)="setFilter('TODOS')"
-              [class]="selectedFilter() === 'TODOS' ? 'bg-[#254EB6] text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'"
+              [class]="selectedFilter() === 'TODOS' ? 'bg-brand-action text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'"
               class="px-3 py-1 text-xs uppercase font-bold rounded transition-all cursor-pointer"
             >
               Todos
@@ -78,7 +81,7 @@ import { EventModel } from '../../models/portal.models';
             <button
               type="button"
               (click)="setFilter('COMUNICADO')"
-              [class]="selectedFilter() === 'COMUNICADO' ? 'bg-[#254EB6] text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'"
+              [class]="selectedFilter() === 'COMUNICADO' ? 'bg-brand-action text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'"
               class="px-3 py-1 text-xs uppercase font-bold rounded transition-all cursor-pointer"
             >
               Comunicados
@@ -86,7 +89,7 @@ import { EventModel } from '../../models/portal.models';
             <button
               type="button"
               (click)="setFilter('EVENTO')"
-              [class]="selectedFilter() === 'EVENTO' ? 'bg-[#254EB6] text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'"
+              [class]="selectedFilter() === 'EVENTO' ? 'bg-brand-action text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'"
               class="px-3 py-1 text-xs uppercase font-bold rounded transition-all cursor-pointer"
             >
               Eventos
@@ -99,7 +102,7 @@ import { EventModel } from '../../models/portal.models';
             <button
               type="button"
               (click)="setYear(null)"
-              [class]="selectedYear() === null ? 'bg-[#0F296B] text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'"
+              [class]="selectedYear() === null ? 'bg-brand-navy text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'"
               class="px-3 py-1 text-xs font-bold rounded transition-all cursor-pointer"
             >
               Todos
@@ -108,7 +111,7 @@ import { EventModel } from '../../models/portal.models';
               <button
                 type="button"
                 (click)="setYear(y)"
-                [class]="selectedYear() === y ? 'bg-[#0F296B] text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'"
+                [class]="selectedYear() === y ? 'bg-brand-navy text-white shadow-xs' : 'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200'"
                 class="px-3 py-1 text-xs font-bold rounded transition-all cursor-pointer"
               >
                 {{ y }}
@@ -117,14 +120,47 @@ import { EventModel } from '../../models/portal.models';
           </div>
         </div>
 
+        @if (status() === 'loading') {
+          <!-- Espacio reservado; el esqueleto aparece solo si la carga supera 200 ms -->
+          <div class="min-h-[18rem] px-2 sm:px-8" role="status" aria-live="polite">
+            <span class="sr-only">Cargando publicaciones…</span>
+            @if (slow()) {
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" aria-hidden="true">
+                @for (n of [1, 2, 3]; track n) {
+                  <div class="h-72 rounded-lg bg-slate-200 animate-pulse motion-reduce:animate-none"></div>
+                }
+              </div>
+            }
+          </div>
+        } @else if (status() === 'error') {
+          <div role="alert" class="min-h-[10rem] p-8 text-center bg-white border border-slate-300 rounded-lg">
+            <p class="font-serif text-lg text-slate-800">No pudimos cargar las publicaciones.</p>
+            <p class="mt-1 text-sm text-slate-600">Esto no significa que no existan publicaciones. Inténtelo nuevamente.</p>
+            <button type="button" (click)="loadEvents()"
+              class="mt-4 px-4 py-2 rounded-sm bg-brand-action text-white text-xs font-bold uppercase cursor-pointer">
+              Reintentar
+            </button>
+          </div>
+        }
+
         <!-- Contenedor con Transición Suave entre Vistas y Filtros -->
         <div
+          [class.hidden]="status() !== 'ready'"
           class="transition-all duration-300 ease-in-out"
           [class.opacity-60]="isTransitioning()"
           [class.scale-[0.995]]="isTransitioning()"
         >
 
           <!-- ======================= VISTA CARRUSEL / CARDS ======================= -->
+          @if (viewMode() === 'grid' && filteredEvents().length === 0) {
+            <div class="p-8 text-center bg-white border border-slate-300 rounded-lg">
+              <p class="font-serif text-lg text-slate-800">No hay publicaciones para este filtro.</p>
+              <button type="button" (click)="resetFilters()"
+                class="mt-4 px-4 py-2 rounded-sm bg-brand-action text-white text-xs sm:text-sm font-bold uppercase cursor-pointer">
+                Ver todas las publicaciones
+              </button>
+            </div>
+          }
           @if (viewMode() === 'grid') {
             <div
               class="relative px-2 sm:px-8 animate-fade-in"
@@ -140,7 +176,7 @@ import { EventModel } from '../../models/portal.models';
                   type="button"
                   (click)="prev()"
                   aria-label="Página anterior de comunicados"
-                  class="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-[#0F296B] text-[#0F296B] hover:text-white border border-[#0F296B]/25 shadow-md hover:shadow-lg flex items-center justify-center font-bold text-lg cursor-pointer transition-all duration-300 focus:outline-hidden focus:ring-2 focus:ring-[#254EB6]"
+                  class="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-brand-navy text-brand-navy hover:text-white border border-brand-navy/25 shadow-md hover:shadow-lg flex items-center justify-center font-bold text-lg cursor-pointer transition-all duration-300 focus:outline-hidden focus:ring-2 focus:ring-brand-action"
                 >
                   <span class="font-mono text-xl sm:text-2xl leading-none select-none">&lt;</span>
                 </button>
@@ -167,32 +203,36 @@ import { EventModel } from '../../models/portal.models';
                           tabindex="0"
                           role="button"
                           [attr.aria-label]="'Abrir comunicado: ' + evento.titulo"
-                          class="bg-white rounded-md border border-[#0F296B]/15 shadow-card-soft hover:shadow-card-elevated hover:border-[#254EB6]/50 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer group focus:outline-none focus:ring-2 focus:ring-[#254EB6]"
+                          class="bg-white rounded-md border border-brand-navy/15 shadow-card-soft hover:shadow-card-elevated hover:border-brand-action/50 hover:-translate-y-1 transition-all duration-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0 flex flex-col justify-between overflow-hidden cursor-pointer group focus:outline-none focus:ring-2 focus:ring-brand-action"
                         >
                           <!-- Banner Fotográfico con Rotación Suave Multi-Imagen (Slide Horizontal + Crossfade) -->
-                          <div class="relative h-48 sm:h-52 overflow-hidden border-b border-[#0F296B]/10 bg-slate-900">
-                            @for (img of getEventImages(evento); track img; let imgIdx = $index) {
-                              <img
-                                [src]="img"
-                                [alt]="evento.titulo + ' foto ' + (imgIdx + 1)"
-                                (error)="onImgError($event)"
-                                class="absolute inset-0 w-full h-full object-cover pointer-events-none group-hover:scale-105"
-                                [class]="getCardImageClass(evento, imgIdx)"
-                                loading="lazy"
-                              />
+                          <div class="relative h-48 sm:h-52 overflow-hidden border-b border-brand-navy/10 bg-slate-900">
+                            <!-- Solo la primera imagen: el resto se descarga al abrir el detalle -->
+                            @if (!isLoaded(getEventImages(evento)[0])) {
+                              <div class="absolute inset-0 img-skeleton motion-reduce:animate-none" aria-hidden="true"></div>
                             }
-                            <div class="absolute top-2 left-2 z-20 bg-[#0F296B] text-white font-sans text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-xs border border-white/20">
+                            <img
+                              [src]="getEventImages(evento)[0]"
+                              [alt]="evento.titulo"
+                              (load)="markLoaded(getEventImages(evento)[0])"
+                              (error)="onImgError($event); markLoaded(getEventImages(evento)[0])"
+                              class="absolute inset-0 w-full h-full object-cover pointer-events-none transition-opacity duration-300 motion-reduce:transition-none"
+                              [class.opacity-0]="!isLoaded(getEventImages(evento)[0])"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                            <div class="absolute top-2 left-2 z-20 bg-brand-navy text-white font-sans text-xs font-bold uppercase px-2.5 py-0.5 rounded-xs border border-white/20">
                               {{ formatFecha(evento.fecha) }}
                             </div>
                             @if (evento.destacado) {
-                              <div class="absolute top-2 right-2 z-20 bg-[#FBB600] text-slate-950 font-sans text-[10px] font-bold uppercase px-2 py-0.5 rounded-xs shadow-xs flex items-center space-x-1">
+                              <div class="absolute top-2 right-2 z-20 bg-brand-gold text-slate-950 font-sans text-xs font-bold uppercase px-2 py-0.5 rounded-xs shadow-xs flex items-center space-x-1">
                                 <app-icon name="sparkles" size="12"></app-icon>
                                 <span>Destacado</span>
                               </div>
                             }
                             <!-- Indicador de Galería si tiene más de 1 imagen -->
                             @if (getEventImages(evento).length > 1) {
-                              <div class="absolute bottom-2 right-2 z-20 flex items-center gap-1 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-xs">
+                              <div class="absolute bottom-2 right-2 z-20 flex items-center gap-1 bg-black/60 text-white text-xs font-bold px-2 py-0.5 rounded-full">
                                 <app-icon name="sparkles" [size]="10"></app-icon>
                                 <span>{{ getEventImages(evento).length }} fotos</span>
                               </div>
@@ -205,7 +245,7 @@ import { EventModel } from '../../models/portal.models';
                               <div class="flex items-center justify-between gap-2">
                                 <span
                                   [class]="getBadgeClass(evento.tipo)"
-                                  class="inline-block px-2.5 py-0.5 text-[10px] font-sans font-bold uppercase tracking-wider rounded-xs"
+                                  class="inline-block px-2.5 py-0.5 text-xs font-sans font-bold uppercase tracking-wider rounded-xs"
                                 >
                                   {{ evento.tipo }}
                                 </span>
@@ -215,16 +255,19 @@ import { EventModel } from '../../models/portal.models';
                                     (click)="$event.stopPropagation()"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="inline-flex items-center gap-1 text-[10px] text-[#254EB6] font-semibold bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded border border-blue-100 transition-colors"
+                                    class="inline-flex items-center gap-1 text-xs text-brand-action font-semibold bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded border border-blue-100 transition-colors"
                                     title="Ver en Facebook"
                                   >
                                     <app-icon name="facebook" [size]="12"></app-icon>
                                     <span>FB Oficial</span>
                                   </a>
                                 }
+                                @if (evento.syncedAt) {
+                                  <span class="text-xs text-slate-600">Sincronizado {{ evento.syncedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                                }
                               </div>
 
-                              <h3 class="font-serif text-base sm:text-lg font-bold text-[#0F296B] group-hover:text-[#254EB6] leading-snug line-clamp-2 transition-colors">
+                              <h3 class="font-serif text-base sm:text-lg font-bold text-brand-navy group-hover:text-brand-action leading-snug line-clamp-2 transition-colors">
                                 {{ evento.titulo }}
                               </h3>
 
@@ -234,11 +277,11 @@ import { EventModel } from '../../models/portal.models';
                             </div>
 
                             <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                              <span class="font-sans text-[10px] text-slate-500 uppercase font-semibold tracking-wider">
-                                Año {{ evento.anio || getYearFromDate(evento.fecha) }}
+                              <span class="font-sans text-xs text-slate-500 uppercase font-semibold tracking-wider">
+                                Año {{ eventYear(evento) }}
                               </span>
                               <span
-                                class="font-sans text-xs font-bold text-[#254EB6] group-hover:text-[#0F296B] flex items-center space-x-1 transition uppercase"
+                                class="font-sans text-xs font-bold text-brand-action group-hover:text-brand-navy flex items-center space-x-1 transition uppercase"
                               >
                                 <span>Leer más</span>
                                 <app-icon name="arrow-right" size="13" className="group-hover:translate-x-0.5 transition-transform"></app-icon>
@@ -259,7 +302,7 @@ import { EventModel } from '../../models/portal.models';
                   type="button"
                   (click)="next()"
                   aria-label="Página siguiente de comunicados"
-                  class="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-[#0F296B] text-[#0F296B] hover:text-white border border-[#0F296B]/25 shadow-md hover:shadow-lg flex items-center justify-center font-bold text-lg cursor-pointer transition-all duration-300 focus:outline-hidden focus:ring-2 focus:ring-[#254EB6]"
+                  class="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-brand-navy text-brand-navy hover:text-white border border-brand-navy/25 shadow-md hover:shadow-lg flex items-center justify-center font-bold text-lg cursor-pointer transition-all duration-300 focus:outline-hidden focus:ring-2 focus:ring-brand-action"
                 >
                   <span class="font-mono text-xl sm:text-2xl leading-none select-none">&gt;</span>
                 </button>
@@ -274,7 +317,7 @@ import { EventModel } from '../../models/portal.models';
                   <button
                     type="button"
                     (click)="goToPage(pIdx)"
-                    [class]="currentPage() === pIdx ? 'w-8 bg-[#254EB6]' : 'w-2.5 bg-slate-300 hover:bg-slate-400'"
+                    [class]="currentPage() === pIdx ? 'w-8 bg-brand-action' : 'w-2.5 bg-slate-300 hover:bg-slate-400'"
                     class="h-2 rounded-full transition-all duration-300 cursor-pointer"
                     [attr.aria-label]="'Ir a página ' + (pIdx + 1)"
                   ></button>
@@ -299,19 +342,28 @@ import { EventModel } from '../../models/portal.models';
                   
                   <!-- Bloque de Fecha y Año Destacado -->
                   <div class="flex items-center gap-4 shrink-0">
-                    <div class="w-16 h-16 rounded-lg bg-[#0F296B] group-hover:bg-[#254EB6] text-white flex flex-col items-center justify-center text-center shadow-xs transition-colors">
+                    <div class="w-16 h-16 rounded-lg bg-brand-navy group-hover:bg-brand-action text-white flex flex-col items-center justify-center text-center shadow-xs transition-colors">
                       <span class="text-xs uppercase tracking-wider font-semibold opacity-80">{{ getMonthFromDate(evento.fecha) }}</span>
                       <span class="font-serif text-xl font-bold leading-none">{{ getDayFromDate(evento.fecha) }}</span>
-                      <span class="text-[10px] font-bold text-[#FBB600] mt-0.5">{{ evento.anio || getYearFromDate(evento.fecha) }}</span>
+                      <span class="text-xs font-bold text-brand-gold mt-0.5">{{ eventYear(evento) }}</span>
                     </div>
 
-                    @if (getCardActiveImage(evento)) {
-                      <img
-                        [src]="getCardActiveImage(evento)"
-                        [alt]="evento.titulo"
-                        (error)="onImgError($event)"
-                        class="w-16 h-16 rounded-md object-cover border border-slate-200 hidden md:block group-hover:scale-105 transition-transform"
-                      />
+                    @if (getEventImages(evento)[0]) {
+                      <div class="relative w-16 h-16 rounded-md overflow-hidden border border-slate-200 hidden md:block shrink-0">
+                        @if (!isLoaded(getEventImages(evento)[0])) {
+                          <div class="absolute inset-0 img-skeleton motion-reduce:animate-none" aria-hidden="true"></div>
+                        }
+                        <img
+                          [src]="getEventImages(evento)[0]"
+                          [alt]="evento.titulo"
+                          (load)="markLoaded(getEventImages(evento)[0])"
+                          (error)="onImgError($event); markLoaded(getEventImages(evento)[0])"
+                          class="absolute inset-0 w-full h-full object-cover"
+                          [class.opacity-0]="!isLoaded(getEventImages(evento)[0])"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </div>
                     }
                   </div>
 
@@ -320,12 +372,12 @@ import { EventModel } from '../../models/portal.models';
                     <div class="flex items-center gap-2 flex-wrap">
                       <span
                         [class]="getBadgeClass(evento.tipo)"
-                        class="inline-block px-2 py-0.5 text-[10px] font-sans font-bold uppercase tracking-wider rounded-xs"
+                        class="inline-block px-2 py-0.5 text-xs font-sans font-bold uppercase tracking-wider rounded-xs"
                       >
                         {{ evento.tipo }}
                       </span>
                       @if (evento.destacado) {
-                        <span class="inline-flex items-center gap-1 bg-[#FBB600]/30 text-slate-900 border border-[#FBB600]/60 px-2 py-0.5 text-[10px] font-bold rounded-xs">
+                        <span class="inline-flex items-center gap-1 bg-brand-gold/30 text-slate-900 border border-brand-gold/60 px-2 py-0.5 text-xs font-bold rounded-xs">
                           <app-icon name="sparkles" [size]="10"></app-icon>
                           <span>Destacado</span>
                         </span>
@@ -336,20 +388,20 @@ import { EventModel } from '../../models/portal.models';
                           (click)="$event.stopPropagation()"
                           target="_blank"
                           rel="noopener noreferrer"
-                          class="inline-flex items-center gap-1 text-[10px] text-[#254EB6] font-semibold bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded border border-blue-100 transition-colors"
+                          class="inline-flex items-center gap-1 text-xs text-brand-action font-semibold bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded border border-blue-100 transition-colors"
                         >
                           <app-icon name="facebook" [size]="12"></app-icon>
                           <span>Facebook Oficial</span>
                         </a>
                       }
                       @if (getEventImages(evento).length > 1) {
-                        <span class="text-[10px] text-slate-500 font-medium">
+                        <span class="text-xs text-slate-500 font-medium">
                           ({{ getEventImages(evento).length }} fotos)
                         </span>
                       }
                     </div>
 
-                    <h3 class="font-serif text-base sm:text-lg font-bold text-[#0F296B] group-hover:text-[#254EB6] truncate transition-colors">
+                    <h3 class="font-serif text-base sm:text-lg font-bold text-brand-navy group-hover:text-brand-action truncate transition-colors">
                       {{ evento.titulo }}
                     </h3>
 
@@ -366,14 +418,14 @@ import { EventModel } from '../../models/portal.models';
                         (click)="$event.stopPropagation()"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="w-10 h-10 inline-flex items-center justify-center text-[#254EB6] hover:text-[#0F296B] hover:bg-blue-50 rounded-md border border-blue-200 shadow-2xs transition-all shrink-0 cursor-pointer"
+                        class="w-10 h-10 inline-flex items-center justify-center text-brand-action hover:text-brand-navy hover:bg-blue-50 rounded-md border border-blue-200 shadow-2xs transition-all shrink-0 cursor-pointer"
                         title="Ver publicación oficial en Facebook"
                       >
                         <app-icon name="facebook" [size]="18" className="flex items-center justify-center"></app-icon>
                       </a>
                     }
                     <span
-                      class="px-4 py-2.5 bg-[#254EB6] group-hover:bg-[#0F296B] text-white rounded-md font-sans font-bold uppercase text-xs transition flex items-center gap-1.5 shadow-2xs"
+                      class="px-4 py-2.5 bg-brand-action group-hover:bg-brand-navy text-white rounded-md font-sans font-bold uppercase text-xs transition flex items-center gap-1.5 shadow-2xs"
                     >
                       <span>Leer completo</span>
                       <app-icon name="arrow-right" [size]="13"></app-icon>
@@ -387,7 +439,7 @@ import { EventModel } from '../../models/portal.models';
                   <button
                     type="button"
                     (click)="resetFilters()"
-                    class="mt-3 text-xs font-bold text-[#254EB6] uppercase underline cursor-pointer"
+                    class="mt-3 text-xs font-bold text-brand-action uppercase underline cursor-pointer"
                   >
                     Restablecer filtros
                   </button>
@@ -403,38 +455,38 @@ import { EventModel } from '../../models/portal.models';
       <!-- ======================= MODAL DE LECTURA COMPLETA ======================= -->
       @if (selectedEvent(); as modalItem) {
         <div
-          class="fixed inset-0 z-50 bg-[#0F296B]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-modalFadeIn"
+          class="fixed inset-0 z-50 bg-brand-navy/60 flex items-center justify-center p-4 overflow-y-auto animate-modalFadeIn"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-event-title"
           (click)="closeModal()"
         >
           <div
-            class="bg-white rounded-lg border-2 border-[#0F296B] max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative my-8 max-h-[88vh] overflow-y-auto"
+            class="bg-white rounded-lg border-2 border-brand-navy max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative my-8 max-h-[88vh] overflow-y-auto"
             (click)="$event.stopPropagation()"
           >
             <!-- Cabecera del Modal -->
-            <div class="flex items-start justify-between border-b border-[#0F296B]/15 pb-4">
+            <div class="flex items-start justify-between border-b border-brand-navy/15 pb-4">
               <div class="space-y-1.5 pr-4">
                 <div class="flex items-center space-x-2 flex-wrap">
                   <span
                     [class]="getBadgeClass(modalItem.tipo)"
-                    class="inline-block px-2.5 py-0.5 text-[10px] font-sans font-bold uppercase tracking-wider rounded-xs"
+                    class="inline-block px-2.5 py-0.5 text-xs font-sans font-bold uppercase tracking-wider rounded-xs"
                   >
                     {{ modalItem.tipo }}
                   </span>
                   <span class="text-xs text-slate-600 font-sans font-bold flex items-center gap-1">
-                    <app-icon name="calendar" [size]="14" className="text-[#254EB6]"></app-icon>
+                    <app-icon name="calendar" [size]="14" className="text-brand-action"></app-icon>
                     {{ formatFullDate(modalItem.fecha) }}
                   </span>
                   @if (modalItem.facebookPermalink) {
-                    <span class="inline-flex items-center gap-1 text-[10px] text-[#254EB6] font-semibold bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                    <span class="inline-flex items-center gap-1 text-xs text-brand-action font-semibold bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                       <app-icon name="facebook" [size]="12"></app-icon>
                       Facebook Oficial
                     </span>
                   }
                 </div>
-                <h3 id="modal-event-title" class="font-serif text-xl sm:text-2xl font-bold text-[#0F296B] leading-snug">
+                <h3 id="modal-event-title" class="font-serif text-xl sm:text-2xl font-bold text-brand-navy leading-snug">
                   {{ modalItem.titulo }}
                 </h3>
               </div>
@@ -442,7 +494,7 @@ import { EventModel } from '../../models/portal.models';
               <button
                 type="button"
                 (click)="closeModal()"
-                class="p-1 rounded text-slate-400 hover:text-[#0F296B] hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+                class="p-1 rounded text-slate-400 hover:text-brand-navy hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
                 aria-label="Cerrar comunicado"
               >
                 <app-icon name="close" size="22"></app-icon>
@@ -451,26 +503,34 @@ import { EventModel } from '../../models/portal.models';
 
             <!-- Galería Multi-imagen del Modal -->
             @if (getModalImages(modalItem).length > 0) {
-              <div class="relative rounded-lg overflow-hidden border border-[#0F296B]/15 bg-slate-900 group">
+              <div class="relative rounded-lg overflow-hidden border border-brand-navy/15 bg-slate-900 group">
                 <div
                   (click)="openLightbox(modalItem, modalImageIndex())"
-                  class="relative h-64 sm:h-80 w-full overflow-hidden flex items-center justify-center cursor-zoom-in"
+                  (keydown.enter)="openLightbox(modalItem, modalImageIndex())"
+                  (keydown.space)="openLightbox(modalItem, modalImageIndex()); $event.preventDefault()"
+                  role="button"
+                  tabindex="0"
+                  [attr.aria-label]="'Ampliar foto ' + (modalImageIndex() + 1) + ' de ' + getModalImages(modalItem).length"
+                  class="relative h-64 sm:h-80 w-full overflow-hidden flex items-center justify-center cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
                   title="Clic para ampliar imagen"
                 >
-                  @for (img of getModalImages(modalItem); track img; let idx = $index) {
-                    <img
-                      [src]="img"
-                      [alt]="modalItem.titulo + ' foto ' + (idx + 1)"
-                      (error)="onImgError($event)"
-                      class="absolute inset-0 w-full h-full object-cover transition-all duration-500 group-hover:scale-105"
-                      [class.opacity-100]="modalImageIndex() === idx"
-                      [class.opacity-0]="modalImageIndex() !== idx"
-                    />
+                  <!-- Solo se monta la foto seleccionada; skeleton hasta load/error -->
+                  @if (!isLoaded(modalSrc(modalItem))) {
+                    <div class="absolute inset-0 img-skeleton motion-reduce:animate-none" aria-hidden="true"></div>
                   }
+                  <img
+                    [src]="modalSrc(modalItem)"
+                    [alt]="modalItem.titulo + ' foto ' + (modalImageIndex() + 1) + ' de ' + getModalImages(modalItem).length"
+                    (load)="markLoaded(modalSrc(modalItem))"
+                    (error)="onImgError($event); markLoaded(modalSrc(modalItem))"
+                    class="absolute inset-0 w-full h-full object-cover transition-opacity duration-300 motion-reduce:transition-none"
+                    [class.opacity-0]="!isLoaded(modalSrc(modalItem))"
+                    decoding="async"
+                  />
 
                   <!-- Badge flotante de indicación de zoom -->
-                  <div class="absolute top-2.5 right-2.5 z-10 px-2.5 py-1 bg-black/60 hover:bg-black/80 text-white rounded-full text-[11px] font-sans font-medium backdrop-blur-xs flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <app-icon name="sparkles" [size]="12" className="text-[#FBB600]"></app-icon>
+                  <div class="absolute top-2.5 right-2.5 z-10 px-2.5 py-1 bg-black/60 hover:bg-black/80 text-white rounded-full text-xs font-sans font-medium flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <app-icon name="sparkles" [size]="12" className="text-brand-gold"></app-icon>
                     <span>Clic para ampliar</span>
                   </div>
                 </div>
@@ -495,22 +555,29 @@ import { EventModel } from '../../models/portal.models';
                   </button>
 
                   <!-- Miniaturas o dots -->
-                  <div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-black/50 px-2.5 py-1 rounded-full backdrop-blur-xs">
+                  <div
+                    role="group"
+                    aria-label="Seleccionar foto del comunicado"
+                    class="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-black/55 px-2.5 py-1 rounded-full"
+                  >
                     @for (img of getModalImages(modalItem); track img; let idx = $index) {
                       <button
                         type="button"
                         (click)="modalImageIndex.set(idx); $event.stopPropagation()"
-                        [class]="modalImageIndex() === idx ? 'w-5 bg-[#FBB600]' : 'w-1.5 bg-white/70 hover:bg-white'"
-                        class="h-1.5 rounded-full transition-all cursor-pointer"
+                        [class]="modalImageIndex() === idx ? 'w-5 bg-brand-gold' : 'w-1.5 bg-white/70 hover:bg-white'"
+                        class="h-1.5 rounded-full transition-all motion-reduce:transition-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-white"
+                        [attr.aria-label]="'Ver foto ' + (idx + 1) + ' de ' + getModalImages(modalItem).length"
+                        [attr.aria-current]="modalImageIndex() === idx ? 'true' : null"
                       ></button>
                     }
                   </div>
+                  <span class="sr-only" aria-live="polite">Foto {{ modalImageIndex() + 1 }} de {{ getModalImages(modalItem).length }}</span>
                 }
               </div>
             }
 
             <!-- Resumen Destacado -->
-            <div class="p-4 bg-[#F4F6FB] rounded-lg border-l-4 border-[#254EB6] text-xs sm:text-sm font-sans font-semibold text-[#0F296B]">
+            <div class="p-4 bg-[#F4F6FB] rounded-lg border-l-4 border-brand-action text-xs sm:text-sm font-sans font-semibold text-brand-navy">
               {{ modalItem.resumen }}
             </div>
 
@@ -526,20 +593,20 @@ import { EventModel } from '../../models/portal.models';
                   [href]="modalItem.facebookPermalink"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 border border-[#254EB6] text-[#254EB6] hover:bg-blue-50 rounded font-bold text-xs transition"
+                  class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 border border-brand-action text-brand-action hover:bg-blue-50 rounded font-bold text-xs transition"
                 >
                   <app-icon name="facebook" [size]="14"></app-icon>
                   <span>Ver publicación original en Facebook</span>
                   <app-icon name="external-link" [size]="12"></app-icon>
                 </a>
               } @else {
-                <span class="font-semibold text-[#0F296B]">I.E.P. Dora Mayer de Zulen · Rímac</span>
+                <span class="font-semibold text-brand-navy">{{ brand.identity.shortName }} · {{ brand.identity.city }}</span>
               }
 
               <button
                 type="button"
                 (click)="closeModal()"
-                class="w-full sm:w-auto px-5 py-2.5 bg-[#254EB6] hover:bg-[#0F296B] text-white rounded font-bold uppercase text-xs transition cursor-pointer"
+                class="w-full sm:w-auto px-5 py-2.5 bg-brand-action hover:bg-brand-navy text-white rounded font-bold uppercase text-xs transition cursor-pointer"
               >
                 Cerrar Comunicado
               </button>
@@ -552,7 +619,7 @@ import { EventModel } from '../../models/portal.models';
       <!-- ======================= LIGHTBOX DE IMAGEN AMPLIADA (ZOOM) ======================= -->
       @if (lightboxData(); as lb) {
         <div
-          class="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/92 backdrop-blur-md animate-fade-in"
+          class="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/92 animate-fade-in"
           role="dialog"
           aria-modal="true"
           aria-label="Imagen ampliada"
@@ -564,8 +631,8 @@ import { EventModel } from '../../models/portal.models';
           >
             <!-- Cabecera del Lightbox con Cápsula Protectora de Alto Contraste -->
             <div class="w-full flex items-center justify-between pb-3">
-              <div class="flex items-center gap-2.5 max-w-[85%] bg-slate-950/85 backdrop-blur-md px-4 py-2 rounded-xl border border-white/15 shadow-2xl">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FBB600] text-slate-950 text-[10px] font-bold uppercase tracking-wider shrink-0 shadow-xs">
+              <div class="flex items-center gap-2.5 max-w-[85%] bg-slate-950/85 px-4 py-2 rounded-xl border border-white/15 shadow-2xl">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-gold text-slate-950 text-xs font-bold uppercase tracking-wider shrink-0 shadow-xs">
                   <app-icon name="sparkles" [size]="10"></app-icon>
                   Foto Oficial
                 </span>
@@ -588,12 +655,18 @@ import { EventModel } from '../../models/portal.models';
             </div>
 
             <!-- Imagen Ampliada con Zoom Scale Up -->
-            <div class="relative overflow-hidden rounded-xl shadow-2xl flex items-center justify-center max-h-[80vh]">
+            <div class="relative overflow-hidden rounded-xl shadow-2xl flex items-center justify-center max-h-[80vh]"
+                 [class.min-h-[40vh]]="!isLoaded(lb.images[lb.index])" [class.w-full]="!isLoaded(lb.images[lb.index])">
+              @if (!isLoaded(lb.images[lb.index])) {
+                <div class="absolute inset-0 img-skeleton motion-reduce:animate-none" aria-hidden="true"></div>
+              }
               <img
                 [src]="lb.images[lb.index]"
-                [alt]="lb.title"
-                (error)="onImgError($event)"
+                [alt]="lb.title + ' foto ' + (lb.index + 1) + ' de ' + lb.images.length"
+                (load)="markLoaded(lb.images[lb.index])"
+                (error)="onImgError($event); markLoaded(lb.images[lb.index])"
                 class="max-h-[80vh] max-w-full w-auto object-contain rounded-xl animate-scale-up"
+                [class.opacity-0]="!isLoaded(lb.images[lb.index])"
               />
 
               <!-- Flechas de navegación en Lightbox -->
@@ -619,14 +692,15 @@ import { EventModel } from '../../models/portal.models';
 
             <!-- Miniaturas / dots en Lightbox -->
             @if (lb.images.length > 1) {
-              <div class="flex items-center gap-2 pt-3">
+              <div role="group" aria-label="Seleccionar foto ampliada" class="flex items-center gap-2 pt-3">
                 @for (img of lb.images; track img; let i = $index) {
                   <button
                     type="button"
                     (click)="setLightboxIndex(i)"
-                    [class]="lb.index === i ? 'w-6 bg-[#FBB600]' : 'w-2 bg-white/50 hover:bg-white'"
-                    class="h-2 rounded-full transition-all cursor-pointer"
-                    [attr.aria-label]="'Ir a foto ' + (i + 1)"
+                    [class]="lb.index === i ? 'w-6 bg-brand-gold' : 'w-2 bg-white/50 hover:bg-white'"
+                    class="h-2 rounded-full transition-all motion-reduce:transition-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-white"
+                    [attr.aria-label]="'Ir a foto ' + (i + 1) + ' de ' + lb.images.length"
+                    [attr.aria-current]="lb.index === i ? 'true' : null"
                   ></button>
                 }
               </div>
@@ -652,12 +726,19 @@ import { EventModel } from '../../models/portal.models';
     .animate-scale-up {
       animation: scaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-fade-in, .animate-scale-up { animation: none; }
+    }
   `]
 })
 export class EventsComponent implements OnInit, OnDestroy {
   private api = inject(PortalApiService);
+  private platformId = inject(PLATFORM_ID);
+  readonly brand = BRAND;
 
   events = signal<EventModel[]>([]);
+  status = signal<'loading' | 'ready' | 'error'>('loading');
+  slow = signal<boolean>(false);
   selectedFilter = signal<string>('TODOS');
   selectedYear = signal<number | null>(null);
   availableYears = signal<number[]>([]);
@@ -683,7 +764,7 @@ export class EventsComponent implements OnInit, OnDestroy {
       list = list.filter(e => e.tipo === filter);
     }
     if (year !== null) {
-      list = list.filter(e => (e.anio || this.getYearFromDate(e.fecha)) === year);
+      list = list.filter(e => this.eventYear(e) === year);
     }
     return list;
   });
@@ -736,8 +817,10 @@ export class EventsComponent implements OnInit, OnDestroy {
     this.loadYears();
     this.loadEvents();
     this.updateVisibleCards();
-    this.startAutoPlay();
-    this.startMultiImageRotation();
+    // Sin timers ni rotaciones durante el render en servidor (SSG/SSR).
+    if (isPlatformBrowser(this.platformId)) {
+      this.startAutoPlay();
+    }
   }
 
   ngOnDestroy() {
@@ -772,14 +855,28 @@ export class EventsComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Carga única; tipo y año se filtran en cliente (sin carreras de respuestas). */
   loadEvents() {
-    this.api.getEvents(this.selectedFilter(), this.selectedYear() ?? undefined, true).subscribe({
+    this.status.set('loading');
+    this.slow.set(false);
+    const slowTimer = isPlatformBrowser(this.platformId) ? setTimeout(() => this.slow.set(true), 200) : null;
+    this.api.fetchEvents(undefined, undefined, true).pipe(
+      finalize(() => { if (slowTimer) clearTimeout(slowTimer); })
+    ).subscribe({
       next: data => {
-        this.events.set(data || []);
+        const list = data || [];
+        this.events.set(list);
+        this.status.set('ready');
+        // Si /events/years no respondió, derivar los años de los propios eventos.
+        if (this.availableYears().length === 0) {
+          const years = Array.from(new Set(list.map(e => this.eventYear(e)).filter(y => y > 0)));
+          this.availableYears.set(years.sort((a, b) => b - a));
+        }
         this.updateVisibleCards();
       },
       error: () => {
         this.events.set([]);
+        this.status.set('error');
       }
     });
   }
@@ -788,14 +885,12 @@ export class EventsComponent implements OnInit, OnDestroy {
     this.triggerTransition();
     this.selectedFilter.set(filter);
     this.currentPage.set(0);
-    this.loadEvents();
   }
 
   setYear(year: number | null) {
     this.triggerTransition();
     this.selectedYear.set(year);
     this.currentPage.set(0);
-    this.loadEvents();
   }
 
   setViewMode(mode: 'grid' | 'list') {
@@ -818,7 +913,6 @@ export class EventsComponent implements OnInit, OnDestroy {
     this.selectedFilter.set('TODOS');
     this.selectedYear.set(null);
     this.currentPage.set(0);
-    this.loadEvents();
   }
 
   openModal(item: EventModel) {
@@ -836,7 +930,12 @@ export class EventsComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Miniaturas para las tarjetas: los derivados de medios usan 480 px; la ampliación conserva 1280 px. */
   getEventImages(evento: EventModel): string[] {
+    return this.getFullImages(evento).map(src => src.replace(/photo-1280\.webp$/, 'photo-480.webp'));
+  }
+
+  private getFullImages(evento: EventModel): string[] {
     if (evento.imagenes && evento.imagenes.length > 0) {
       return evento.imagenes;
     }
@@ -867,7 +966,26 @@ export class EventsComponent implements OnInit, OnDestroy {
   }
 
   getModalImages(item: EventModel): string[] {
-    return this.getEventImages(item);
+    return this.getFullImages(item);
+  }
+
+  /** Foto actualmente seleccionada en el modal (única que se monta en el DOM). */
+  modalSrc(item: EventModel): string {
+    const images = this.getModalImages(item);
+    return images[Math.min(this.modalImageIndex(), Math.max(0, images.length - 1))] ?? '';
+  }
+
+  /** Fotos cuyo load/error ya ocurrió; hasta entonces se muestra un skeleton. */
+  private loadedSrcs = signal<ReadonlySet<string>>(new Set());
+
+  isLoaded(src: string | undefined): boolean {
+    return !src || this.loadedSrcs().has(src);
+  }
+
+  markLoaded(src: string | undefined): void {
+    if (src && !this.loadedSrcs().has(src)) {
+      this.loadedSrcs.update(set => new Set(set).add(src));
+    }
   }
 
   nextModalImage(item: EventModel) {
@@ -979,16 +1097,19 @@ export class EventsComponent implements OnInit, OnDestroy {
   }
 
   getYearFromDate(fechaStr: string): number {
-    if (!fechaStr) return 2026;
-    const parts = fechaStr.split('-');
-    return parts.length >= 1 ? parseInt(parts[0], 10) : 2026;
+    const y = parseInt((fechaStr || '').split('-')[0], 10);
+    return Number.isFinite(y) ? y : 0;
+  }
+
+  eventYear(e: EventModel): number {
+    return Number(e.anio) || this.getYearFromDate(e.fecha);
   }
 
   getBadgeClass(tipo: string): string {
     if (tipo === 'COMUNICADO') {
-      return 'bg-[#0F296B]/10 text-[#0F296B] border border-[#0F296B]/20';
+      return 'bg-brand-navy/10 text-brand-navy border border-brand-navy/20';
     }
-    return 'bg-[#254EB6]/10 text-[#254EB6] border border-[#254EB6]/20';
+    return 'bg-brand-action/10 text-brand-action border border-brand-action/20';
   }
 
   private updateVisibleCards() {
@@ -1009,7 +1130,7 @@ export class EventsComponent implements OnInit, OnDestroy {
 
   private startAutoPlay() {
     this.stopAutoPlay();
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
     this.autoPlayTimer = setInterval(() => {

@@ -1,0 +1,12 @@
+{
+  "name": "Dora Mayer · Frames demo (360/768/1280)",
+  "id": "dora-mayer-local-demo",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"]
+  }
+}

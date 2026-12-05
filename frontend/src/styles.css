@@ -1,8 +1,30 @@
+@import '@fontsource/plus-jakarta-sans/latin-400.css';
+@import '@fontsource/plus-jakarta-sans/latin-600.css';
+@import '@fontsource/plus-jakarta-sans/latin-700.css';
+@import '@fontsource/merriweather/latin-400.css';
+@import '@fontsource/merriweather/latin-700.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  /* Paleta por defecto (Dora Mayer). applyBrandTheme() la sobrescribe con la de la instalación;
+     estos valores evitan un primer pintado sin color en SSG o si el JS aún no corrió. */
+  :root {
+    --brand-navy: #0F296B;   --brand-navy-rgb: 15 41 107;
+    --brand-sky: #0284C7;    --brand-sky-rgb: 2 132 199;
+    --brand-gold: #F59E0B;   --brand-gold-rgb: 245 158 11;
+    --brand-red: #DC2626;    --brand-red-rgb: 220 38 38;
+    --brand-fog: #F8FAFC;    --brand-fog-rgb: 248 250 252;
+    --brand-action: #254EB6; --brand-action-rgb: 37 78 182;
+  }
+
+  /* Altura de la cabecera pegajosa: los anclas y scrollIntoView aterrizan debajo de ella. */
+  html {
+    scroll-padding-top: 6.5rem;
+  }
+
   html, body {
     scroll-behavior: smooth;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -17,6 +39,17 @@
   body {
     background-color: #FFFFFF;
     color: #1E2A4A;
+  }
+
+  /* Esqueleto de carga de imágenes: se apaga con movimiento reducido (ver también @media más abajo) */
+  .img-skeleton {
+    background: linear-gradient(90deg, rgb(226 232 240) 25%, rgb(241 245 249) 50%, rgb(226 232 240) 75%);
+    background-size: 200% 100%;
+    animation: imgSkeleton 1.4s ease-in-out infinite;
+  }
+  @keyframes imgSkeleton {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
   }
 
   *, *::before, *::after {

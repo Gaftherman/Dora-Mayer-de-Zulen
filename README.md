@@ -1,5 +1,7 @@
 # Institución Educativa Privada "Dora Mayer de Zulen"
 
+For the current Cloudflare Pages and VPS deployment, local demo setup, and verified test results, see [Operations](docs/OPERACION.md), [Demo accounts and flows](docs/portal-demo.md), and the [Audit log](AUDIT_LOG.md). Render and TiDB describe the earlier prototype.
+
 <div align="center">
 
 ### Institutional Web Portal & School Admissions Platform

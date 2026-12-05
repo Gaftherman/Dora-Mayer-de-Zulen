@@ -33,5 +33,12 @@ desktop.ini
 
 # Scratch / Temp artifacts
 scratch/
+.env
+.env.*
+!.env.example
+.backend.env
+ops/.backend.env
+e2e-artifacts/
+__pycache__/
 AUDIT_LOG.md.orig
 *.tmp

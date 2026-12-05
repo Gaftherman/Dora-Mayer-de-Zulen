@@ -1,4 +1,12 @@
 # AUDIT_LOG.md — Continuous Step-by-Step Engineering Ledger
+
+## Entrega híbrida · 4 de diciembre de 2026
+
+El diagnóstico inicial encontró confirmaciones simuladas de formularios, un benchmark con latencias inventadas, JPEG precargados y límites de memoria sin validar. Se sustituyeron las confirmaciones por operaciones persistidas, el benchmark por peticiones HTTP reales y la imagen principal por variantes responsive. El portal privado verifica cada sesión, rol y vínculo familiar en el servidor. La entrega contempla Pages y un VPS dedicado. La infraestructura pública y las cuentas externas siguen pendientes de validación institucional.
+
+Se verificó una compilación Angular SSG con el editor, la existencia de entradas CSR privadas, 102.112 bytes gzip de JavaScript referenciado y cinco pruebas del cargador de marca. La suite Maven en Java 21 pasó 50 pruebas sin fallos en ese corte, incluyendo el catálogo institucional, consentimientos, concurrencia, tesorería y editor. Dos escenarios de familia y Meta añadidos después pasaron en la suite focalizada de nueve pruebas. El primer E2E real de reclamos pasó en Selenium. Su ejecución también detectó la redirección del puerto de Nginx que se corrigió en frontend/nginx.conf.
+
+El reparto de tareas, estado de comprobaciones, bloqueos y secuencia para retomar en la sesión de Claude están en [Continuidad](CONTINUIDAD.md). Los resultados históricos debajo de esta entrada corresponden a versiones anteriores del proyecto.
 **Project:** I.E.P. "Dora Mayer de Zulen" — Portal Web & Admisión  
 **Target Concurrency:** 2,000 Concurrent Parents  
 **Governance:** Sequential Thinking Protocol `[THOUGHT -> HYPOTHESIS -> RISK ANALYSIS -> VERIFICATION PLAN -> EXECUTION]`
@@ -1100,3 +1108,174 @@ ivelSeleccionado, dynamic grade options, and flexible contact validator.
     - `phase20_filter_year_2025_6_items.png`
     - `phase20_contact_map_with_gps_buttons.png`
 - **Status:** **VERIFIED & COMPLETE**
+
+### Step 21.0: Tema configurable por escuela, BRAND en componentes y galería accesible (4-dic-2026)
+- **User Intent / Trigger:**
+  - Tema por escuela: utilidades Tailwind con la paleta exacta mapeadas a variables CSS con canal alpha; reutilizar BRAND en enlaces Facebook/WhatsApp, marca y textos alternativos.
+  - Galería: en `events` y en el modal montar solo la imagen seleccionada; skeleton hasta load/error, motion-reduce y etiquetas accesibles.
+- **Sequential Thinking Protocol:**
+  - `[TEMA]`: `tailwind.config.js` define `brandVar(n)` = `rgb(var(--brand-<n>-rgb) / <alpha-value>)` para navy, sky, gold, red, fog y action; `mayer.navy/royal/fog/gold` y las sombras leen las mismas variables. `mayer.royal.600` se deriva con `color-mix(... 88%, black)` para seguir la paleta. Valores por defecto en `styles.css :root` (paleta oficial AGENTS.md §1).
+  - `[DORADO]`: el `#FBB600` (64 usos) se migró al `#F59E0B` oficial vía `brand-gold` (cambio de tono aprobado por el titular). Quedan fuera de paleta, por decisión, los neutros `#F4F6FB`, `#1E2A4A`, `#E5A500` y `#25D366` (WhatsApp).
+  - `[GALERÍA]`: un `signal<ReadonlySet<string>>` de URLs cargadas se marca en `(load)` y `(error)`; skeleton `.img-skeleton` hasta entonces; en error se aplica `placeholder_evento.svg`. El modal monta una sola `<img>`; tarjetas, modal y lightbox con skeleton; grupos `role="group"` con `aria-label`, `aria-current` en indicadores, región `aria-live` "Foto N de M".
+  - `[MOVIMIENTO/RENDIMIENTO]`: `motion-reduce:` en transiciones y animaciones; se eliminó `backdrop-blur` en events, hero y levels.
+  - `[MARCA]`: Facebook, WhatsApp (`brandWhatsappUrl`), teléfono, correo, nombre corto, ciudad, año de fundación y años de trayectoria salen de `BRAND`. Se conserva la narrativa histórica (Paulino Lapa, Yolanda Salinas, Calle Monitor Huáscar, 1957) y las fotos reales.
+- **Files Modified / Created:**
+  - `frontend/tailwind.config.js`, `frontend/src/styles.css`.
+  - `frontend/src/app/components/{events,latest-announcement-modal,whatsapp-widget,levels,benefits,counters,history,testimonials,header,hero,contact-footer}/*.component.ts`.
+- **Verification/Test Command Executed & Result:**
+  - `node --test scripts/load-brand.test.mjs` (frontend): 5/5 pass.
+  - `npx ng build --configuration production` (salida fuera del repo): sin errores, inicial 365,35 kB raw / 98,40 kB gzip (límite 250 kB), 1 ruta prerenderizada.
+  - CSS generado: `.bg-brand-gold` usa `rgb(var(--brand-gold-rgb) / …)`; `hover:bg-mayer-royal-600` usa `color-mix`; sin `backdrop-blur` en componentes.
+  - No verificado: comportamiento en navegador (skeleton, motion-reduce, lector de pantalla), `mvn test`, Selenium, contraste del nuevo dorado sobre fondos claros.
+- **Pendientes / siguiente acción:**
+  - Revisar visualmente el contraste de `text-brand-gold` sobre fondos claros y capturas comparables con el integrador.
+  - Horario inconsistente footer (8–15) vs widget (8–17): `BRAND` no tiene campo de horario; requiere decisión y cambio en `brand.config` (fuera de alcance).
+  - Suite Selenium con la referencia opaca de WhatsApp, `mvn test`, ruta `/editor`, Figma autenticado: del integrador.
+- **Status:** **IMPLEMENTADO Y COMPILADO; PENDIENTE VALIDACIÓN VISUAL**
+
+### Step 22.0: Cierre de brechas del plan maestro, bloque 1 (5-dic-2026)
+- **Cambios (backend):** V24 (aviso y claves de idempotencia en leads/contacto/reclamos, consentimiento y auditoría en contacto), V25 (`consent_record`, `arco_request`). Reclamos y contacto aceptan `Idempotency-Key` (`IdempotencyKeys`): un reintento devuelve el mismo código y no consume otro correlativo; contenido distinto con la misma clave responde 409. El contacto exige `aceptaPoliticaDatos` y guarda IP, user-agent, fecha y versión del aviso (`PrivacyNotice.WEB_VERSION`). Nuevo canal ARCO/revocación `POST /api/privacy/arco` (honeypot, rate limit, idempotente) y atención en `/api/portal/staff/arco` (solo SECRETARIA, CSRF). Plazos ARCO: 20 días hábiles acceso, 10 el resto; **dirección debe confirmarlos con el reglamento vigente (DS 016-2024-JUS)**. Retirados `/api/v1/{matricula,libro-reclamaciones,contacto,eventos}` y los servicios sin uso (`MatriculaService`, `LibroReclamacionesService`, `ExcelLeadExportService`, `OmnichannelNotificationService`). `ddl-auto` por defecto pasa a `none` (el perfil `dev` conserva `create-drop`); Actuator base solo expone `health`.
+- **Cambios (frontend):** formulario de contacto con casilla de consentimiento desmarcada; clave de idempotencia por ruta (admisión, contacto, reclamo); CTA deshabilitado con texto `slate-700` sobre `slate-200` (≈10:1, antes 1,48:1); años de la API validados (entero, 1957..año+1); la lista de comunicados distingue cargando / error con reintento / vacío y muestra esqueleto solo tras 200 ms.
+- **Verificación:** `mvn clean test` en `maven:3.9.8-eclipse-temurin-21-alpine`: 57 pruebas, 0 fallos (nuevas: ARCO ×4, reclamo reintentado, contacto con consentimiento). `npm run build`: 102.108 bytes gzip de JS inicial (365 kB sin comprimir).
+- **Decisión:** el presupuesto `initial` de `angular.json` mide tamaño sin comprimir (365 kB hoy); fijarlo en 250 kB rompería la compilación. El límite de 250 kB gzip sigue aplicándose en `scripts/finalize-build.mjs`.
+- **No verificado:** MySQL real con V24/V25 (las pruebas usan H2), Selenium, navegador. `consent_record` aún no se escribe desde ningún flujo y ARCO aún no tiene formulario público ni vista en `/secretaria`.
+- **Siguiente acción:** saldo con concepto/vencimiento/corte, bandeja de dos columnas, formulario y bandeja ARCO, preferencias por finalidad, escenarios Selenium y paneles Grafana (ver plan).
+
+## Step 22.1: Formulario ARCO público y saldo familiar (5-dic-2026)
+- **Cambios:** `/privacidad/arco` (`arco-request.component.ts`, honeypot, `Idempotency-Key`, código y fecha límite), enlace desde preferencias de privacidad; saldo familiar con "Fecha de corte", "al día" para S/ 0,00 y estado "pendiente de actualización" sin datos.
+- **Verificación:** `npm run build` OK, 102 144 bytes gzip de JS inicial.
+- **No hecho:** concepto y vencimiento por saldo (exigen cambiar el formato CSV/XLSX del import y V26), bandeja ARCO en `/secretaria`, `consent_record` por finalidad. Grafana/Prometheus no se amplían: la instrucción es no implementarlos salvo que ayuden directamente a la aplicación.
+- **Siguiente:** bandeja ARCO en staff, bandeja de dos columnas, outbox del chat, healthcheck y timezone en `compose.vps.yml`.
+
+## Step 22.2: Bandeja ARCO y operación (5-dic-2026)
+- **Cambios:** bandeja ARCO en `/secretaria` (listar, atender, denegar con resolución obligatoria); healthcheck del backend en `ops/compose.vps.yml`; retención restic 7d/4w en `backup.sh`; `check-backup-age.sh` + timer horario (falla a las 26 h); timer de `ops/media/sync.py` cada 30 min.
+- **Verificación:** `npm run build` OK (102 145 bytes gzip). Compose, systemd y restic no se ejecutaron (no hay VPS aquí).
+- **Decisión:** `serverTimezone` se mantiene en UTC: el código usa `Instant` y muestra -0500 en el cliente; cambiarlo desplazaría datos ya guardados.
+- **Pendiente:** outbox del chat, escenarios Selenium/CI, saldo con concepto y vencimiento, consentimiento por finalidad, bandeja de dos columnas. Falta confirmar que `wget` existe en la imagen del backend.
+
+## Step 22.3: Selenium y CI (5-dic-2026)
+- **Cambios:** `e2e/test_demo.py` +4 pruebas (doble envío = 1 fila, sin scripts de analítica si se rechaza, móvil 360 px sin desbordamiento, ARCO con plazo). `demo-e2e.yml`: job `unit-tests` (`mvn test`, Surefire como artefacto, `npm ci`, prueba de marca y build con presupuesto) del que depende Selenium.
+- **No verificado:** no se ejecutó Selenium ni el workflow. Acciones sin fijar por SHA (no verificable sin red). Faltan persistencia tras reinicio, 429 aislado, Firefox y comunicados diferidos.
+
+## Step 22.4: Decisiones y pendientes tras el bloque (5-dic-2026)
+- **Invitaciones sobre cuenta activa:** no se bloquea. `issueFamily` sirve hoy como recuperación de contraseña y la prueba `familyInvitationIsSingleUseAndRevokesPriorSession` la usa sobre una cuenta activa. Bloquearla exige decidir otro flujo de recuperación.
+- **Sin implementar (requieren diseño o migración propia):** outbox del chat con worker (V26), `IntentClassifier` agnóstico, tests de `ConversationWorker`/`FacebookAnnouncements`, concepto y vencimiento en el import de tesorería, escrituras en `consent_record` por finalidad (necesita entidad o migración visible para H2), bandeja de dos columnas, variantes de imagen 480/1280, Selenium de reinicio/429/Firefox, Grafana (fuera por instrucción).
+
+## Step 22.5: Bandeja de dos columnas y totales de control (5-dic-2026)
+- **Cambios:** bandeja de secretaría en dos columnas desde 900 px; en móvil muestra lista o conversación con "Volver a la lista" y restaura el scroll. La vista previa de tesorería añade total, familias y saldos en S/ 0,00 (`PortalTreasury.Preview`).
+- **Verificación:** `mvn clean test` en Docker: 57 pruebas, 0 fallos. `npm run build` OK (102 208 bytes gzip). Sin prueba en navegador.
+- **Decisión:** concepto y vencimiento por saldo no se añaden: la reversión de lotes restaura solo el monto y habría que ampliar `portal_treasury_import_changes` y los dos formatos de archivo.
+
+## Step 22.6: Outbox del chat y clasificador agnóstico (5-dic-2026)
+- **Cambios:** `V26__chat_outbox.sql` (`delivery_attempts`, `next_attempt_at`). `PortalChatService.reply` ya no envía dentro de la petición: encola `PENDING`; `StaffOutboxWorker` (cada 2 s) llama a `dispatchPending()`: reclama (`SENDING`), envía, marca `SENT`; en fallo reintenta con espera 30 s × intento y tras 3 intentos queda `FAILED`; `SENDING` de más de 2 min pasa a `UNCERTAIN`. `IntentClassifier` pasa a interfaz; `GeminiIntentClassifier` es la implementación.
+- **Verificación:** `mvn clean test` en Docker: 58 pruebas, 0 fallos (incluye reintento hasta FAILED y entrega diferida). Sin probar con MySQL real ni con Meta.
+- **Efecto visible:** la respuesta de secretaría a WhatsApp/Facebook ya no devuelve 502 al fallar; el hilo muestra "Envío pendiente" y luego "Envío sin confirmar".
+- **Pendiente:** tests de `ConversationWorker` y `FacebookAnnouncements`, `consent_record` por finalidad, variantes 480/1280, Selenium de reinicio/429/Firefox, SHA de acciones, concepto/vencimiento.
+
+## Step 22.7: consent_record escrito desde los flujos web (5-dic-2026)
+- **Cambios:** entidad `ConsentRecord` + `ConsentLedger`. Cada registro nuevo escribe una fila con versión del aviso, IP, UA y hora: admisión web → `ADMISION`, contacto → `CONSULTAS`, reclamo → `SERVICIO` (dentro de la misma transacción del correlativo). Un reintento idempotente no duplica la fila.
+- **Verificación:** `mvn clean test` en Docker: 58 pruebas, 0 fallos (el de contacto comprueba la fila en `consent_record`). No probado en MySQL real (tabla de V25).
+- **No cubierto:** leads de WhatsApp (el aviso sigue sin registrarse en `WhatsAppAdmission`), revocación desde la UI de preferencias por finalidad, `PUBLICIDAD/FOTOS/ANALITICA`.
+
+## Step 22.8: aviso de WhatsApp y pruebas de ConversationWorker (5-dic-2026)
+- **Cambios:** los leads de WhatsApp guardan `notice_version = admision-v1` (antes heredaban `web-v1` por error) y escriben su fila en `consent_record` (sin IP; solo remitente verificado). `ConversationWorker` deja de usar `INTERVAL` de MySQL y pasa los límites de tiempo como parámetros (mismo comportamiento, ahora probable en H2).
+- **Pruebas nuevas (`ConversationWorkerTest`, 4):** respuesta solo tras la ventana de silencio y una sola vez, agrupación de ráfagas en una respuesta, omisión de conversaciones con traspaso o asignadas, escalado de una reserva abandonada.
+- **Verificación:** `mvn clean test` en Docker: 62 pruebas, 0 fallos. Sin probar con MySQL real: los límites de tiempo usan la hora de la JVM y la sesión JDBC va en UTC.
+- **Pendiente:** pruebas de `FacebookAnnouncements`, revocación por finalidad en la UI, variantes 480/1280, Selenium de reinicio/429/Firefox, SHA de acciones, concepto/vencimiento.
+
+## Step 22.9: Pruebas de FacebookAnnouncements y reinicio en Selenium (5-dic-2026)
+- **Cambios:** `FacebookAnnouncements` acepta un `RestClient` inyectado (constructor de pruebas) y deja de usar `UTC_TIMESTAMP/UTC_DATE/INTERVAL` de MySQL en SQL (se pasan como parámetros, mismo comportamiento). 4 pruebas nuevas con servidor simulado: guarda y sirve el último post, descarta posts de otra página o con enlace ajeno, conserva el snapshot si Facebook falla, vacía el snapshot con feed vacío y no sirve uno de más de 7 días. Selenium: la solicitud ARCO persiste tras `docker compose restart` del backend.
+- **Verificación:** `mvn clean test` en Docker: 66 pruebas, 0 fallos. El test de reinicio no se ejecutó (requiere la demo en Docker).
+- **Decisión:** las imágenes `photo-480.webp` ya se sirven como miniatura; separar 480/1280 en tarjeta y ampliación exige cambiar `parseEvent` y el modal, queda pendiente. La revocación por finalidad se cubre con el formulario ARCO (tipo REVOCACION), sin pantalla propia.
+
+## Step 22.10: Variantes 480/1280 y Firefox (5-dic-2026)
+- **Cambios:** el comunicado de Facebook con medios aprobados expone `imagenUrl` = `photo-480.webp` e `imagenes` = `["…/photo-1280.webp"]`; las tarjetas muestran la miniatura (`getEventImages` sustituye 1280→480) y el modal/lightbox usa la versión de 1280 (`getFullImages`). Selenium admite `E2E_BROWSER=firefox`; el CI ejecuta en Firefox ARCO, analítica y móvil 360 (la admisión usa CDP y queda en Chrome).
+- **Verificación:** `mvn clean test` en Docker: 67 pruebas, 0 fallos (nuevo caso de variantes). `npm run build` OK (102 208 bytes gzip). No se ejecutó Selenium ni Firefox.
+- **Decisión:** el 429 aislado no se añade a Selenium: el límite por IP es compartido por todas las pruebas de la demo (capacidad 20) y agotarlo rompería las demás.
+
+## Step 22.11: Concepto y vencimiento por saldo, acciones fijadas por SHA (5-dic-2026)
+- **Cambios:** `V27__balance_concept_due_date.sql` (`concept`, `due_date` en `portal_balances`; `old_concept`, `old_due_date` en el historial). El CSV/XLSX de tesorería acepta la cabecera de 4 columnas (sin cambios) o la de 6 (`…,concepto,vencimiento`); concepto hasta 60 caracteres (letras, números, `. _ ( ) / -`), vencimiento `AAAA-MM-DD`. La reversión de lotes restaura monto, concepto y vencimiento. La vista previa muestra ambas columnas; la vista familiar añade Concepto y Vencimiento.
+- **Acciones de GitHub:** todas las `uses:` de `.github/workflows/*.yml` fijadas por SHA de commit (resuelto con `gh api repos/…/commits/<tag>`), con el tag original como comentario.
+- **Verificación:** `mvn clean test` en Docker: 68 pruebas, 0 fallos (nuevo: importa, muestra y restaura concepto/vencimiento; rechaza fecha en formato dd/mm/aaaa). `npm run build` OK (102 208 bytes gzip). V27 no probada en MySQL real; Selenium y workflows no ejecutados.
+
+## Step 22.12: Verificación real en Docker con MySQL 8.4 y Selenium (5-dic-2026)
+- **Entorno:** `docker compose up --build --wait` con `docker-compose.yml` + `docker-compose.demo.yml` (proyecto `dora-mayer-ci`, puertos remapeados con un override temporal porque otra demo, `dora-mayer-verify`, ocupaba 4200/8081/3000/9090), MySQL 8.4, Flyway aplicó 18 migraciones hasta V27 sin errores. Chrome headless, Selenium instalado desde `e2e/requirements.txt`.
+- **Defecto real encontrado y corregido:** en MySQL el bot del chat dejó de responder. Causa: al parametrizar los intervalos de `ConversationWorker` con la hora de la JVM, el driver (`serverTimezone=America/Lima` en `docker-compose.yml`) reescribía los `Timestamp` 5 h antes que el reloj UTC del servidor y ninguna conversación vencía; H2 no lo detectaba. Ahora el umbral se calcula con `SELECT CURRENT_TIMESTAMP` de la propia base (lectura y reescritura simétricas). `FacebookAnnouncements` y la cola de salida solo comparan valores que escriben y leen por Java, sin mezclar relojes.
+- **Correcciones de `e2e/test_demo.py`:** (1) `navigate()` esperaba `app-root` en todas las rutas, que solo existe en la portada; las demás esperan el componente dentro de `school-shell`. (2) `login_as` no cerraba la sesión: la cookie tiene ruta `/api/portal` y `delete_all_cookies()` no la ve; ahora usa `Network.clearBrowserCookies`. (3) La prueba de reinicio espera `/api/levels` en vez de `compose up`.
+- **Resultado:** `python -m unittest discover -s e2e -v` → 9 pruebas, OK (admisión, doble envío, reclamo, tesorería/familia, chat, analítica, móvil 360 px, ARCO, ARCO tras reiniciar el backend). `mvn clean test`: 68 pruebas, 0 fallos.
+- **No verificado:** Firefox (no está instalado aquí; solo corre en CI), el 429 aislado, los workflows de GitHub Actions y la limpieza de la otra demo `dora-mayer-verify` (no tocada).
+
+## Step 22.13: Revocación por finalidad y 429 en Selenium (5-dic-2026)
+- **Cambios:** el pie de privacidad añade "Finalidades de tus datos" (Admisión, Consultas, Libro de Reclamaciones, Analítica) con un enlace "Revocar esta finalidad" a `/privacidad/arco?tipo=REVOCACION&finalidad=…`, que precarga el tipo y el detalle del formulario ARCO. Selenium: `test_revocacion_por_finalidad_precarga_la_solicitud_arco` y `test_zz_limite_de_envios_responde_429` (última por orden alfabético; usa peticiones descartadas por el honeypot hasta ver 429).
+- **Verificación:** demo Docker con MySQL 8.4 y `DEMO_RATE_LIMIT_CAPACITY=20` (valor de CI): `python -m unittest discover -s e2e -v` → 11 pruebas, OK. `npm run build` OK (102 209 bytes gzip).
+- **Sigue sin ejecutarse:** Firefox (no instalado localmente) y los workflows de GitHub Actions (nada está commiteado). La revocación sigue siendo una solicitud ARCO atendida por secretaría, no un borrado automático.
+
+## Step 22.14: Primer CI en GitHub y ajuste de Selenium (5-dic-2026)
+- **Resultado:** run 47499224028: `unit-tests` OK; `selenium-mysql` 8/11 OK, fallaron chat web, reclamación y revocación por finalidad (timeout o clic interceptado en elementos de secciones diferidas).
+- **Cambio:** `click()` en `e2e/test_demo.py` espera la presencia del elemento, hace scroll hasta el final mientras no exista y lo centra antes del clic. Solo cambia la prueba, no el producto.
+- **Verificación:** pendiente del siguiente run; no reproducido en local. Firefox: sin resultado aún porque el job abortó antes.
+
+## Step 22.15: Segundo CI (5-dic-2026)
+- **Resultado:** run 47499840870 (dd05065): `unit-tests` OK; Selenium 10/11. Falló solo la revocación por finalidad: el segundo clic (enlace a ARCO) usaba `.click()` directo y quedó interceptado.
+- **Cambio:** ese clic pasa por el helper `click()`. Solo prueba.
+- **Verificación:** pendiente del siguiente run.
+
+## Step 22.16: Tercer CI y Firefox (5-dic-2026)
+- **Resultado:** run 47500340058 intento 1: falló la descarga de `spring-boot-starter-parent` desde Maven Central durante `docker build` (red del runner). Intento 2: Chrome sin fallos; Firefox: falló `test_solicitud_arco_se_registra_con_plazo` (espera de `[role=status]`).
+- **Causa probable (no confirmada):** `test_zz_limite_de_envios_responde_429` vacía el cubo por IP y el paso de Firefox empieza con él agotado.
+- **Cambio:** `demo-e2e.yml` reinicia el backend y espera `/api/levels` antes del paso de Firefox.
+- **Verificación:** pendiente del siguiente run.
+
+## Step 22.17: Cuarto CI verde (5-dic-2026)
+- **Resultado:** run 47501017938 (118efa1) en GitHub Actions: éxito. `unit-tests` y `selenium-mysql` (Chrome 11 escenarios + Firefox ARCO, analítica y móvil) en verde.
+- **Historial:** 58ef0c1 falló 3/11 (clic en secciones diferidas); dd05065 10/11; a848df9 falló por red (Maven Central) y, en el reintento, por el límite de envíos en Firefox; 118efa1 corrige con reinicio del backend.
+- **Pendiente:** PR #1 sigue en borrador, sin merge. 480/1280 en navegador requiere token real de Facebook.
+
+## Step 22.18: Cierre de pendientes del plan (5-dic-2026)
+- **Ya estaba hecho (verificado en código):** actuator solo expone `health` (`application.yml:82`); CTA deshabilitado `disabled:bg-slate-200 text-slate-700`; años de la API validados 1957..año+1 en `portal-api.service.ts` `getEventYears`; `fetchLatestAnnouncement` propaga el error; no quedan controladores `/api/v1/{matricula,libro-reclamaciones,contacto,eventos}`.
+- **Cambios:** se borran `ContactoService` y `EventoService` (sin referencias). `ddl-auto: validate` en `application.yml` y `ops/compose.vps.yml`. Comunicado con `syncedAt` (`Event` transitorio, `FacebookAnnouncements.latest`) y "Sincronizado dd/MM/yyyy HH:mm" en la tarjeta.
+- **Verificación:** `mvn test` 68 pruebas, 0 fallos; build Angular 102 207 bytes gzip. `validate` contra MySQL real: pendiente del CI (la demo arranca con Flyway + validate).
+- **No hecho:** vincular invitaciones a un estudiante (`PortalInvitations`) y bloquear la reemisión sobre cuenta activa (decisión previa: sirve de recuperación de contraseña); skeleton con retardo de 200 ms en la tarjeta de comunicado; 480/1280 en navegador (token real de Facebook).
+- **Resultado CI (22.18):** run 47501662815 (1b5c625): éxito. `unit-tests` y `selenium-mysql` (Chrome + Firefox) verdes con `ddl-auto: validate` sobre MySQL 8.4 real; la validación contra MySQL queda confirmada.
+
+## Step 22.19: Skeleton diferido y alcance de invitaciones (5-dic-2026)
+- **Cambio:** la tarjeta de comunicado (`latest-announcement-modal`) mantiene el hueco `h-24` y pinta el esqueleto solo tras 200 ms de espera (siempre visible en el HTML prerenderizado). Build Angular OK (ver salida abajo).
+- **Invitaciones (corregido en 22.20):** ver paso siguiente.
+- **Sin verificar:** el retardo de 200 ms no tiene prueba automática; 480/1280 en navegador exige token real de Facebook.
+
+## Step 22.20: Invitaciones sobre cuentas activas (5-dic-2026)
+- **Cambio:** `POST /staff/invitations` responde 409 si la cuenta familiar ya está activa (`enabled = TRUE`; las pendientes se crean deshabilitadas, ver `docs/portal-demo.md`) salvo `restablecer: true`. La bandeja de secretaría añade la casilla «Restablecer acceso de una cuenta ya activa». La invitación sigue ligada a la cuenta familiar (`account_code`), dueña de sus estudiantes; no se crea un vínculo adicional por estudiante.
+- **Verificación:** `mvn test` 69 pruebas, 0 fallos (nueva `invitationOverActiveAccountRequiresExplicitReset`; la prueba existente de recuperación ahora envía `restablecer`). Build Angular OK, 102 206 bytes gzip. Sin prueba en navegador de la casilla.
+
+## Step 22.21: Estudiantes vinculados visibles al invitar (5-dic-2026)
+- **Cambio:** `PortalAnnouncements.inviteOptions()` devuelve cada familia con sus estudiantes (`GROUP_CONCAT`), también en cuentas aún deshabilitadas; `StaffView.inviteFamilies` lo expone y la bandeja muestra «Estudiantes vinculados: …» al elegir familia antes de generar el código.
+- **Verificación:** `mvn test` 70 pruebas, 0 fallos (nueva `inviteOptionsListLinkedStudents`). Build Angular OK, 102 209 bytes gzip. El texto en el navegador no tiene prueba de Selenium.
+- **No hecho:** 480/1280 en navegador real. Exigiría activar la integración de Facebook en la demo y enviar un token a graph.facebook.com desde el CI; se mantiene cubierto por `FacebookAnnouncementsTest` (servidor simulado) y el build.
+
+## Step 22.22: Prueba en navegador de las variantes 480/1280 (5-dic-2026)
+- **Cambio:** `e2e/test_demo.py::test_fotos_de_comunicado_usan_480_en_tarjeta_y_1280_al_ampliar` inserta un comunicado ficticio con `imagen_url=/media/e2e/photo-480.webp` e `imagenes=["…/photo-1280.webp"]` (mismo formato que escribe `FacebookAnnouncements`), reinicia el backend para vaciar la caché y comprueba en Chrome que la tarjeta usa 480 y el modal 1280. Comprueba el atributo `src`, no que el archivo exista ni la conexión real con Facebook.
+- **Verificación:** pendiente del run de CI; no ejecutada en local.
+- **Resultado run 47505573973 (fb7b520):** la prueba falló: la demo no sirve `/media`, la imagen daba 404 y el componente cayó al marcador `placeholder_evento.svg`. Se cambia la comprobación a las URLs que el navegador pidió (`performance` resource entries): tarjeta 480 sin pedir 1280, y 1280 al abrir el modal.
+- **Resultado run 47506092871 (9ba062e):** la tarjeta no apareció: la sección de comunicados usa `@defer` y la espera no desplazaba la página. La prueba baja hasta que la tarjeta existe.
+- **Resultado run 47506571599 (aa7810e):** éxito. `unit-tests`, Selenium en Chrome (12 escenarios, incluido 480/1280) y Firefox (3 escenarios) en verde. Cubre qué URL pide el navegador en tarjeta y modal; sigue sin comprobar el archivo real ni la conexión con Facebook (requiere token institucional).
+
+## Step 22.23: Decisión sobre invitaciones por estudiante (5-dic-2026)
+- **Decisión del usuario:** dejar el modelo actual. Una invitación por cuenta del apoderado, que da acceso a todos sus estudiantes; la bandeja muestra los estudiantes vinculados y la reemisión sobre cuenta activa exige `restablecer`. No se crea invitación por estudiante ni selección de estudiantes visibles.
+- **Pendiente externo:** probar la sincronización de Facebook con el token y la página institucionales (credenciales del colegio).
+
+## Step 22.24: Despliegue en Render + TiDB y migraciones compatibles (5-dic-2026)
+- **Render:** `dora-mayer-frontend` y `dora-mayer-backend` pasan del repositorio anterior a `Gaftherman/Dora-Mayer-de-Zulen`, rama `feat/plan-maestro-portal`. El frontend quedó en vivo; el backend falló en el arranque.
+- **Causa 1:** TiDB 8.5 no admite `CREATE TABLE … SELECT`, que Flyway usa para el baseline sobre un esquema no vacío. La base `doramayer` es del sitio antiguo (sin historial Flyway y sin columnas posteriores a V8), por lo que no sirve de base. Se dejó intacta y se usa `doramayer_v2`, vacía.
+- **Causa 2:** TiDB tampoco admite añadir una columna y una restricción sobre ella en el mismo `ALTER`. Afectaba a V9, V13 y V24: se separaron en dos sentencias (equivalente en MySQL).
+- **Verificación:** las 27 migraciones se ejecutaron en orden contra una base de prueba de TiDB 8.5.3 sin errores; `mvn clean test` 70 pruebas, 0 fallos (H2).
+- **Riesgo:** al cambiar V9/V13/V24 cambia su checksum. Una base MySQL que ya las aplicó (volumen local antiguo) requiere `flyway repair` o recrearse; la demo de CI parte de un volumen nuevo.
+- **Pendiente:** confirmar que el backend queda `live` y recorrer la demo en la URL pública. Credenciales de Render y TiDB no se guardan en el repositorio; la clave de API expuesta en el chat debe rotarse.
+- **Resultado (22.24):** backend `live` en Render con `doramayer_v2`; Flyway en V27 (success). Frontend público: `/`, `/secretaria`, `/familia`, `/privacidad/arco` responden 200; `/api/events` y `/api/levels` devuelven datos; `/api/v1/*` responde 404 (retiradas por el plan); `/actuator/prometheus` devuelve el HTML de la SPA, no métricas. Una admisión ficticia (example.test) enviada dos veces con la misma clave devolvió la misma referencia y dejó una sola fila con `notice_version` y consentimiento; la fila de prueba se eliminó.
+- **Sigue pendiente:** Facebook real, GA4, dominio institucional, rotación de la clave de API de Render. Plan gratuito de Render: el primer acceso tras inactividad tarda en arrancar; abrir la URL unos minutos antes de presentar.
+
+### Paso 22.25 — Pulido visual y UX de la portada pública
+- **Causas:** fuentes declaradas pero nunca cargadas (ahora `@fontsource`, autoalojadas); clases de Tailwind 4 sin efecto en Tailwind 3.4 (breakpoints `xs`, `shadow-xs`, `rounded-xs`, `outline-hidden`, `h-18` añadidos al tema); `select-none` en secciones enteras; chat montado bajo el pie; WhatsApp como sección aparte; textos de 10–11 px; Niveles y Testimonios convertían el error en lista vacía (arranque en frío del plan gratuito de Render).
+- **Cambios:** logo sin recorte (2 líneas); navegación con desplazamiento suave y corrección de destino (`scroll-padding-top`, `scrollend`); formulario con etiquetas cortas alineadas y botón siempre activo con lista de pendientes; último comunicado como ventana emergente una vez por sesión; mapa siempre visible; «Contacto esencial» sustituido por un pie navy con accesos ≥44 px; lanzador flotante único «¿Necesitas ayuda?» con Chat de WhatsApp y Chat en línea; testimonios con transición, giro cada 7 s, botón Pausar/Reanudar y texto seleccionable; reintentos con espera y mensaje de «servidor despertando» en Niveles, Testimonios y Eventos, con resumen base de niveles.
+- **Animaciones:** se respeta `prefers-reduced-motion` (sin giro ni scroll animado con esa preferencia del sistema; flechas y puntos siguen disponibles).
+- **Verificación:** `npm run build` (103,5 kB gzip inicial, límite 250); Selenium local 19/19 (incluye comunicado único por sesión, cabecera a 360 px, alineación Nivel/Grado, mapa sin clic, lanzador dividido, scroll a sección, texto seleccionable).
+- **Pendiente:** el plan gratuito de Render duerme tras inactividad (mitigación: ping externo a `/api/health` o plan de pago, decisión del colegio); Facebook real, GA4, dominio, rotación de la clave de Render.

@@ -86,7 +86,8 @@ public class LibroReclamaciones {
         this.pedidoConsumidor = pedidoConsumidor.trim();
         this.fechaRegistro = fechaRegistro != null ? fechaRegistro : LocalDateTime.now();
         // Plazo improrrogable de 15 días hábiles según Indecopi
-        this.fechaLimiteRespuesta = fechaLimiteRespuesta != null ? fechaLimiteRespuesta : LocalDate.now().plusDays(21);
+        this.fechaLimiteRespuesta = fechaLimiteRespuesta != null ? fechaLimiteRespuesta
+                : PlazoReclamacion.fechaLimite(this.fechaRegistro.toLocalDate());
         this.estadoRespuesta = estadoRespuesta != null ? estadoRespuesta : "PENDIENTE";
         this.ipAddress = ipAddress != null ? ipAddress : "127.0.0.1";
     }

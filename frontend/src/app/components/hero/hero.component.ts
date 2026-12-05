@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  OnDestroy,
   OnInit,
   computed,
   inject,
@@ -19,6 +18,7 @@ import {
 } from '@angular/forms';
 import { OutlineIconComponent } from '../icon/outline-icon.component';
 import { PortalApiService } from '../../services/portal-api.service';
+import { BRAND, brandWhatsappUrl } from '../../config/brand.config';
 
 export const DICCIONARIO_GRADOS: Record<string, string[]> = {
   INICIAL: ['Inicial - 3 años', 'Inicial - 4 años', 'Inicial - 5 años'],
@@ -59,23 +59,25 @@ export function atLeastOneContactValidator(): ValidatorFn {
   imports: [CommonModule, ReactiveFormsModule, OutlineIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section id="matricula" class="relative overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-24 border-b border-[#0F296B]/15 bg-[#0F296B]">
+    <section id="matricula" class="relative overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-24 border-b border-brand-navy/15 bg-brand-navy">
       
-      <!-- Carrusel de Fondos Fotográficos Institucionales con Transición Suave (Crossfade) -->
+      <!-- Imagen única de portada (LCP): responsive, sin rotación -->
       <div class="absolute inset-0 overflow-hidden pointer-events-none">
-        @for (img of heroImages; track img; let i = $index) {
+        <picture>
+          <source type="image/avif" [attr.srcset]="heroSrcsetAvif" sizes="100vw" />
+          <source type="image/webp" [attr.srcset]="heroSrcset" sizes="100vw" />
           <img
-            [src]="img"
-            alt="Fachada e Instalaciones I.E.P. Dora Mayer de Zulen"
-            class="absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-1000 ease-in-out"
-            [class.opacity-100]="currentHeroImageIndex() === i"
-            [class.opacity-0]="currentHeroImageIndex() !== i"
-            [class.z-1]="currentHeroImageIndex() === i"
-            [class.z-0]="currentHeroImageIndex() !== i"
+            [src]="heroSrc"
+            width="1280"
+            height="720"
+            fetchpriority="high"
+            decoding="async"
+            alt="Fachada e instalaciones de la I.E.P. Dora Mayer de Zulen"
+            class="absolute inset-0 w-full h-full object-cover object-center"
           />
-        }
+        </picture>
         <!-- Overlay Azul Marino Equilibrado para Legibilidad y Contraste -->
-        <div class="absolute inset-0 bg-gradient-to-r from-[#0F296B]/90 via-[#0F296B]/80 to-[#0F296B]/65 pointer-events-none z-2"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-brand-navy/90 via-brand-navy/80 to-brand-navy/65 pointer-events-none z-2"></div>
       </div>
 
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -85,19 +87,19 @@ export function atLeastOneContactValidator(): ValidatorFn {
           <div class="lg:col-span-7 space-y-6 text-white">
             
             <!-- Etiqueta Conmemorativa Sutil -->
-            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-[#FBB600] text-xs font-sans font-semibold tracking-wider uppercase">
-              <span class="w-2 h-2 rounded-full bg-[#FBB600] shrink-0"></span>
-              <span>Fundado en 1957 · Rímac</span>
+            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-brand-gold text-xs font-sans font-semibold tracking-wider uppercase">
+              <span class="w-2 h-2 rounded-full bg-brand-gold shrink-0"></span>
+              <span>{{ brand.hero.badge }}</span>
             </div>
 
             <!-- UN Titular Editorial en Serif con Interlineado Holgado y Respiración -->
             <h1 class="font-serif text-3xl sm:text-5xl lg:text-[3.25rem] font-bold text-white tracking-normal leading-snug sm:leading-[1.28] lg:leading-[1.25] drop-shadow-xs">
-              Formación con valores, rigor y calidez en el corazón del Rímac
+              {{ brand.hero.title }}
             </h1>
 
             <!-- UNA Frase Sobria y Cercana para la Familia -->
             <p class="text-base sm:text-lg text-white/90 leading-relaxed font-sans max-w-2xl font-normal">
-              Acompañamos a su hijo desde Inicial hasta Secundaria con tareas realizadas en el colegio, psicopedagogía continua y un entorno seguro donde aprender es crecer en familia.
+              {{ brand.hero.subtitle }}
             </p>
 
             <!-- DOS Botones de Acción Directa -->
@@ -105,61 +107,57 @@ export function atLeastOneContactValidator(): ValidatorFn {
               <button
                 type="button"
                 (click)="scrollToForm()"
-                class="px-6 py-3 rounded-sm bg-[#254EB6] hover:bg-[#1D3FA2] text-white text-sm font-sans font-bold tracking-wider uppercase shadow-md transition-all flex items-center space-x-2 cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-white/40"
+                class="px-6 py-3 rounded-sm bg-brand-action hover:bg-mayer-royal-600 text-white text-sm font-sans font-bold tracking-wider uppercase shadow-md transition-all flex items-center space-x-2 cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-white/40"
               >
-                <span>Solicitar información</span>
-                <app-icon name="arrow-right" size="15" className="text-[#FBB600]"></app-icon>
+                <span>{{ brand.hero.primaryCta }}</span>
+                <app-icon name="arrow-right" size="15" className="text-brand-gold"></app-icon>
               </button>
 
               <a
-                href="https://wa.me/51966057981?text=Hola%2C%20deseo%20agendar%20una%20visita%20guiada%20a%20la%20sede%20del%20colegio%20Dora%20Mayer%20de%20Zulen."
+                [href]="visitHref"
                 target="_blank"
-                rel="noopener"
-                class="px-6 py-3 rounded-sm bg-white/15 hover:bg-white/25 text-white text-sm font-sans font-semibold tracking-wider uppercase border border-white/30 backdrop-blur-sm transition-all flex items-center space-x-2 focus:outline-hidden"
+                rel="noopener noreferrer"
+                class="px-6 py-3 rounded-sm bg-white/15 hover:bg-white/25 text-white text-sm font-sans font-semibold tracking-wider uppercase border border-white/30 transition-all flex items-center space-x-2 focus:outline-hidden"
               >
-                <app-icon name="calendar" size="15" className="text-[#FBB600]"></app-icon>
-                <span>Agendar visita</span>
+                <app-icon name="calendar" size="15" className="text-brand-gold"></app-icon>
+                <span>{{ brand.hero.visitCta }}</span>
               </a>
             </div>
 
             <!-- Enlaces Secundarios hacia WhatsApp con Mensaje Prellenado Específico -->
             <div class="pt-3 border-t border-white/15 flex flex-wrap items-center gap-4 text-xs font-sans text-white/80">
               <span class="text-white/60">Accesos directos:</span>
-              <a
-                href="https://wa.me/51966057981?text=Hola%2C%20soy%20familia%20mayerina%20y%20deseo%20informaci%C3%B3n%20para%20la%20ratificaci%C3%B3n%20de%20matr%C3%ADcula%20de%20mi%20hijo."
-                target="_blank"
-                rel="noopener"
-                class="hover:text-[#FBB600] underline underline-offset-4 decoration-white/30 transition-colors"
-              >
-                Familia Mayerina (Ratificación)
-              </a>
-              <span class="text-white/30">•</span>
-              <a
-                href="https://wa.me/51966057981?text=Hola%2C%20deseo%20informaci%C3%B3n%20sobre%20talleres%20y%20horarios%20de%20Vacaciones%20%C3%9Atiles."
-                target="_blank"
-                rel="noopener"
-                class="hover:text-[#FBB600] underline underline-offset-4 decoration-white/30 transition-colors"
-              >
-                Vacaciones Útiles
-              </a>
+              @for (q of quickLinks; track q.label; let last = $last) {
+                <a
+                  [href]="q.href"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-brand-gold underline underline-offset-4 decoration-white/30 transition-colors"
+                >
+                  {{ q.label }}
+                </a>
+                @if (!last) {
+                  <span class="text-white/30">•</span>
+                }
+              }
             </div>
 
           </div>
 
           <!-- COLUMNA DERECHA: Formulario Corto y Esencial de Admisión -->
           <div id="formulario-admision" class="lg:col-span-5">
-            <div class="bg-white rounded-sm border border-[#0F296B]/15 p-6 sm:p-7 shadow-elevated">
+            <div class="bg-white rounded-sm border border-brand-navy/15 p-6 sm:p-7 shadow-elevated">
               
               <!-- Encabezado del Formulario -->
               <div class="border-b border-slate-100 pb-4 mb-5">
-                <div class="text-[11px] font-sans text-[#254EB6] font-bold uppercase tracking-wider">
+                <div class="text-xs font-sans text-brand-action font-bold uppercase tracking-wider">
                   Proceso de Admisión {{ currentAdmissionCycle() }}
                 </div>
-                <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#0F296B] leading-tight mt-1">
-                  Solicite su vacante escolar
+                <h2 class="font-serif text-xl sm:text-2xl font-bold text-brand-navy leading-tight mt-1">
+                  {{ brand.hero.formTitle }}
                 </h2>
                 <p class="text-xs text-slate-500 font-sans mt-1">
-                  Complete los datos básicos y continuaremos su atención personalizada por WhatsApp.
+                  {{ brand.hero.formSubtitle }}
                 </p>
               </div>
 
@@ -174,25 +172,29 @@ export function atLeastOneContactValidator(): ValidatorFn {
                 <!-- Nombre y Apellidos del Apoderado -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label class="block font-sans text-xs font-semibold text-slate-700 mb-1">
+                    <label for="lead-nombres" class="block font-sans text-xs font-semibold text-slate-700 mb-1">
                       Nombres del apoderado *
                     </label>
                     <input
+                      id="lead-nombres"
                       type="text"
+                      autocomplete="given-name"
                       formControlName="apoderadoNombres"
                       placeholder="Ej. María Elena"
-                      class="w-full px-3 py-2 text-sm border border-slate-300 rounded-sm focus:border-[#254EB6] focus:ring-1 focus:ring-[#254EB6] outline-hidden transition"
+                      class="w-full px-3 py-2 text-sm border border-slate-300 rounded-sm focus:border-brand-action focus:ring-1 focus:ring-brand-action outline-hidden transition"
                     />
                   </div>
                   <div>
-                    <label class="block font-sans text-xs font-semibold text-slate-700 mb-1">
+                    <label for="lead-apellidos" class="block font-sans text-xs font-semibold text-slate-700 mb-1">
                       Apellidos del apoderado *
                     </label>
                     <input
+                      id="lead-apellidos"
                       type="text"
+                      autocomplete="family-name"
                       formControlName="apoderadoApellidos"
                       placeholder="Ej. Flores Ríos"
-                      class="w-full px-3 py-2 text-sm border border-slate-300 rounded-sm focus:border-[#254EB6] focus:ring-1 focus:ring-[#254EB6] outline-hidden transition"
+                      class="w-full px-3 py-2 text-sm border border-slate-300 rounded-sm focus:border-brand-action focus:ring-1 focus:ring-brand-action outline-hidden transition"
                     />
                   </div>
                 </div>
@@ -200,62 +202,68 @@ export function atLeastOneContactValidator(): ValidatorFn {
                 <!-- Celular y Correo (Flexibles: al menos uno requerido) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label class="block font-sans text-xs font-semibold text-slate-700 mb-1">
+                    <label for="lead-celular" class="block font-sans text-xs font-semibold text-slate-700 mb-1">
                       Celular WhatsApp *
-                      <span class="text-[10px] text-slate-400 font-normal ml-0.5">(o correo)</span>
+                      <span class="text-xs text-slate-500 font-normal ml-0.5">(o correo)</span>
                     </label>
                     <input
+                      id="lead-celular"
                       type="tel"
+                      autocomplete="tel"
                       formControlName="celular"
                       placeholder="987 654 321"
                       maxlength="15"
-                      class="w-full px-3 py-2 text-sm border border-slate-300 rounded-sm focus:border-[#254EB6] focus:ring-1 focus:ring-[#254EB6] outline-hidden transition"
+                      class="w-full px-3 py-2 text-sm border border-slate-300 rounded-sm focus:border-brand-action focus:ring-1 focus:ring-brand-action outline-hidden transition"
                     />
                   </div>
                   <div>
-                    <label class="block font-sans text-xs font-semibold text-slate-700 mb-1">
+                    <label for="lead-correo" class="block font-sans text-xs font-semibold text-slate-700 mb-1">
                       Correo electrónico *
-                      <span class="text-[10px] text-slate-400 font-normal ml-0.5">(o celular)</span>
+                      <span class="text-xs text-slate-500 font-normal ml-0.5">(o celular)</span>
                     </label>
                     <input
+                      id="lead-correo"
                       type="email"
+                      autocomplete="email"
                       formControlName="correo"
                       placeholder="correo@ejemplo.com"
-                      class="w-full px-3 py-2 text-sm border border-slate-300 rounded-sm focus:border-[#254EB6] focus:ring-1 focus:ring-[#254EB6] outline-hidden transition"
+                      class="w-full px-3 py-2 text-sm border border-slate-300 rounded-sm focus:border-brand-action focus:ring-1 focus:ring-brand-action outline-hidden transition"
                     />
                   </div>
                 </div>
 
                 <!-- Aviso contextual si falta contacto -->
                 @if (leadForm.hasError('contactRequired') && (leadForm.get('celular')?.touched || leadForm.get('correo')?.touched)) {
-                  <div class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xs px-2.5 py-1">
+                  <div class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xs px-2.5 py-1">
                     * Ingrese al menos un medio de contacto (número celular o correo) para poder comunicarnos.
                   </div>
                 }
 
                 <!-- Nombre y Apellidos del Estudiante a Inscribir -->
                 <div>
-                  <label class="block font-sans text-xs font-semibold text-slate-700 mb-1">
+                  <label for="lead-alumno" class="block font-sans text-xs font-semibold text-slate-700 mb-1">
                     Nombres y apellidos del estudiante *
                   </label>
                   <input
+                    id="lead-alumno"
                     type="text"
                     formControlName="alumnoNombre"
                     placeholder="Ej. Mateo Flores"
-                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-sm focus:border-[#254EB6] focus:ring-1 focus:ring-[#254EB6] outline-hidden transition"
+                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-sm focus:border-brand-action focus:ring-1 focus:ring-brand-action outline-hidden transition"
                   />
                 </div>
 
                 <!-- Nivel Educativo y Grado al que Postula (Sincronización Reactiva) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                   <div>
-                    <label class="block font-sans text-xs font-semibold text-slate-700 mb-1">
-                      Nivel educativo del estudiante a inscribir *
+                    <label for="lead-nivel" class="block font-sans text-xs font-semibold text-slate-700 mb-1">
+                      Nivel educativo *
                     </label>
                     <select
+                      id="lead-nivel"
                       formControlName="nivel"
                       (change)="onNivelChange($event)"
-                      class="w-full px-3 py-2 text-sm border border-slate-300 rounded-sm bg-white focus:border-[#254EB6] focus:ring-1 focus:ring-[#254EB6] outline-hidden transition"
+                      class="w-full px-3 py-2 text-sm border border-slate-300 rounded-sm bg-white focus:border-brand-action focus:ring-1 focus:ring-brand-action outline-hidden transition"
                     >
                       <option value="INICIAL">Inicial (3 a 5 años)</option>
                       <option value="PRIMARIA">Primaria (1° a 6°)</option>
@@ -263,12 +271,13 @@ export function atLeastOneContactValidator(): ValidatorFn {
                     </select>
                   </div>
                   <div>
-                    <label class="block font-sans text-xs font-semibold text-slate-700 mb-1">
-                      Grado al que postula el estudiante *
+                    <label for="lead-grado" class="block font-sans text-xs font-semibold text-slate-700 mb-1">
+                      Grado al que postula *
                     </label>
                     <select
+                      id="lead-grado"
                       formControlName="grado"
-                      class="w-full px-3 py-2 text-sm border border-slate-300 rounded-sm bg-white focus:border-[#254EB6] focus:ring-1 focus:ring-[#254EB6] outline-hidden transition"
+                      class="w-full px-3 py-2 text-sm border border-slate-300 rounded-sm bg-white focus:border-brand-action focus:ring-1 focus:ring-brand-action outline-hidden transition"
                     >
                       @for (g of gradosDisponibles(); track g) {
                         <option [value]="g">{{ g }}</option>
@@ -279,38 +288,69 @@ export function atLeastOneContactValidator(): ValidatorFn {
 
                 <!-- Mensajes de Estado Amables -->
                 @if (submitSuccess()) {
-                  <div class="p-3 bg-[#F4F6FB] border border-[#254EB6]/30 rounded-sm text-xs text-[#0F296B] leading-relaxed">
-                    <div class="font-bold">¡Solicitud recibida con éxito!</div>
-                    <div>Abriendo WhatsApp para continuar su atención personalizada...</div>
+                  <div role="status" class="p-3 bg-[#F4F6FB] border border-brand-action/30 rounded-sm text-xs text-brand-navy leading-relaxed">
+                    <div class="font-bold">Solicitud registrada.</div>
+                    @if (whatsappUrl(); as wa) {
+                      <a [href]="wa" target="_blank" rel="noopener noreferrer" class="underline font-semibold">
+                        Continuar la atención por WhatsApp
+                      </a>
+                    } @else {
+                      <div>Nos comunicaremos con usted por el medio de contacto indicado.</div>
+                    }
                   </div>
                 }
 
+                <!-- Consentimiento explícito (Ley 29733): casillas desmarcadas por defecto -->
+                <div class="space-y-2 text-xs text-slate-600 font-sans leading-snug">
+                  <label class="flex items-start gap-2 cursor-pointer">
+                    <input type="checkbox" formControlName="aceptaPoliticaDatos" class="mt-0.5 shrink-0" />
+                    <span>
+                      Autorizo el tratamiento de mis datos y los del estudiante únicamente para el proceso de admisión.
+                      Puedo ejercer mis derechos ARCO escribiendo a {{ brand.contact.emails[0] }}.
+                      Lea la <a href="/privacidad.html" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-brand-navy">política de privacidad</a>. *
+                    </span>
+                  </label>
+                  <label class="flex items-start gap-2 cursor-pointer">
+                    <input type="checkbox" formControlName="aceptaTerminos" class="mt-0.5 shrink-0" />
+                    <span>Acepto los términos y condiciones del proceso de admisión (consulte la <a href="/privacidad.html" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-brand-navy">política de privacidad</a>). *</span>
+                  </label>
+                </div>
+
                 @if (submitError()) {
-                  <div class="p-3 bg-slate-50 border border-slate-300 rounded-sm text-xs text-slate-700 leading-relaxed">
+                  <div role="alert" class="p-3 bg-slate-50 border border-slate-300 rounded-sm text-xs text-slate-700 leading-relaxed">
                     {{ submitError() }}
+                  </div>
+                }
+
+                @if (issues().length) {
+                  <div id="lead-issues" aria-live="polite" class="p-3 bg-red-50 border border-brand-red/40 rounded-sm text-xs sm:text-sm text-slate-800 leading-relaxed">
+                    <div class="font-bold text-brand-red">Para enviar la solicitud falta:</div>
+                    <ul class="list-disc pl-5 mt-1">
+                      @for (item of issues(); track item) { <li>{{ item }}</li> }
+                    </ul>
                   </div>
                 }
 
                 <!-- Botón de Envío -->
                 <button
                   type="submit"
-                  [disabled]="leadForm.invalid || isSubmitting()"
-                  class="w-full py-3.5 px-4 rounded-sm bg-[#254EB6] hover:bg-[#1D3FA2] disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-sans font-bold uppercase tracking-wider shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer focus:outline-hidden"
+                  [disabled]="isSubmitting()"
+                  class="w-full py-3.5 px-4 rounded-sm bg-brand-action hover:bg-mayer-royal-600 disabled:opacity-70 disabled:cursor-wait text-white text-xs sm:text-sm font-sans font-bold uppercase tracking-wider shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer focus:outline-hidden"
                 >
                   @if (isSubmitting()) {
                     <span class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                     <span>Procesando solicitud...</span>
                   } @else {
-                    <span class="leading-none">Enviar y continuar por WhatsApp</span>
+                    <span class="leading-none">{{ leadForm.get('celular')?.value ? 'Enviar solicitud y continuar por WhatsApp' : 'Enviar solicitud de vacante' }}</span>
                     <app-icon
                       name="whatsapp"
                       size="18"
-                      [className]="(leadForm.invalid ? 'text-slate-400' : 'text-[#25D366]') + ' shrink-0 transition-colors'"
+                      className="text-[#25D366] shrink-0"
                     ></app-icon>
                   }
                 </button>
 
-                <p class="text-[11px] text-slate-500 text-center font-sans">
+                <p class="text-xs text-slate-500 text-center font-sans">
                   Sus datos están protegidos conforme a la Ley N° 29733 de Protección de Datos Personales.
                 </p>
 
@@ -324,25 +364,30 @@ export function atLeastOneContactValidator(): ValidatorFn {
     </section>
   `
 })
-export class HeroComponent implements OnInit, OnDestroy {
+export class HeroComponent implements OnInit {
   private fb = inject(FormBuilder);
   private api = inject(PortalApiService);
 
   isSubmitting = signal<boolean>(false);
   submitSuccess = signal<boolean>(false);
   submitError = signal<string | null>(null);
+  issues = signal<string[]>([]);
+  whatsappUrl = signal<string | null>(null);
 
-  // Carrusel rotacional de fondos reales
-  heroImages = [
-    '/images/banners/banner_001.jpg',
-    '/images/banners/banner_002.jpg',
-    '/images/banners/banner_003.jpg',
-    '/images/banners/foto_secundaria_1.jpeg',
-    '/images/banners/foto_primaria_3.jpg',
-    '/images/banners/foto_secundaria_3.jpeg'
-  ];
-  currentHeroImageIndex = signal<number>(0);
-  private heroInterval: any = null;
+  // Una sola imagen inicial; variantes 480/768/1280/1920 las genera el integrador.
+  readonly brand = BRAND;
+  readonly visitHref = brandWhatsappUrl(BRAND.hero.visitMessage);
+  readonly quickLinks = BRAND.hero.quickLinks.map(q => ({ label: q.label, href: brandWhatsappUrl(q.message) }));
+
+  private readonly heroBase = BRAND.hero.imageBase;
+  private static readonly HERO_WIDTHS = [480, 768, 1280, 1920];
+  readonly heroSrc = `${this.heroBase}-768.webp`;
+  readonly heroSrcset = HeroComponent.srcset(this.heroBase, 'webp');
+  readonly heroSrcsetAvif = HeroComponent.srcset(this.heroBase, 'avif');
+
+  private static srcset(base: string, ext: string): string {
+    return HeroComponent.HERO_WIDTHS.map(w => `${base}-${w}.${ext} ${w}w`).join(', ');
+  }
 
   // Señal reactiva pura para el nivel seleccionado
   nivelSeleccionado = signal<string>('PRIMARIA');
@@ -366,14 +411,18 @@ export class HeroComponent implements OnInit, OnDestroy {
     alumnoNombre: ['', [Validators.required, Validators.minLength(2)]],
     nivel: ['PRIMARIA', Validators.required],
     grado: ['1° de Primaria', Validators.required],
+    aceptaPoliticaDatos: [false, Validators.requiredTrue], // Ley 29733: desmarcado por defecto
+    aceptaTerminos: [false, Validators.requiredTrue],
     website: [''] // Honeypot
   }, {
     validators: [atLeastOneContactValidator()]
   });
 
   ngOnInit() {
-    this.startHeroCarousel();
-
+    // El aviso de campos faltantes se actualiza mientras la persona los completa.
+    this.leadForm.valueChanges.subscribe(() => {
+      if (this.issues().length) this.issues.set(this.collectIssues());
+    });
     // Sincronización reactiva continua del formulario
     this.leadForm.get('nivel')?.valueChanges.subscribe(nivel => {
       if (nivel && nivel !== this.nivelSeleccionado()) {
@@ -384,27 +433,6 @@ export class HeroComponent implements OnInit, OnDestroy {
         }
       }
     });
-  }
-
-  ngOnDestroy() {
-    this.stopHeroCarousel();
-  }
-
-  private startHeroCarousel() {
-    this.stopHeroCarousel();
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-    this.heroInterval = setInterval(() => {
-      this.currentHeroImageIndex.update(idx => (idx + 1) % this.heroImages.length);
-    }, 6000);
-  }
-
-  private stopHeroCarousel() {
-    if (this.heroInterval) {
-      clearInterval(this.heroInterval);
-      this.heroInterval = null;
-    }
   }
 
   onNivelChange(event?: Event) {
@@ -443,15 +471,50 @@ export class HeroComponent implements OnInit, OnDestroy {
     this.scrollToForm();
   }
 
+  private static readonly FIELD_LABELS: Record<string, string> = {
+    apoderadoNombres: 'Sus nombres',
+    apoderadoApellidos: 'Sus apellidos',
+    alumnoNombre: 'Nombres y apellidos del estudiante',
+    nivel: 'El nivel educativo',
+    grado: 'El grado al que postula',
+    aceptaPoliticaDatos: 'Marcar la autorización de tratamiento de datos',
+    aceptaTerminos: 'Marcar la aceptación de los términos del proceso de admisión'
+  };
+
+  /** Lista en lenguaje llano lo que impide enviar; así el botón nunca queda inerte sin explicación. */
+  private collectIssues(): string[] {
+    const found: string[] = [];
+    for (const [name, label] of Object.entries(HeroComponent.FIELD_LABELS)) {
+      if (this.leadForm.get(name)?.invalid) found.push(label);
+    }
+    if (this.leadForm.hasError('contactRequired')) found.push('Un celular o un correo para comunicarnos');
+    if (this.leadForm.get('celular')?.errors?.['pattern']) found.push('Un celular válido (9 dígitos)');
+    if (this.leadForm.get('correo')?.errors?.['email']) found.push('Un correo válido');
+    return found;
+  }
+
+  private focusFirstIssue(): void {
+    const order = ['apoderadoNombres', 'apoderadoApellidos', 'celular', 'correo', 'alumnoNombre', 'nivel', 'grado', 'aceptaPoliticaDatos', 'aceptaTerminos'];
+    const name = order.find(n => this.leadForm.get(n)?.invalid)
+      ?? (this.leadForm.hasError('contactRequired') ? 'celular' : null);
+    const el = name ? document.querySelector<HTMLElement>(`#formulario-admision [formControlName="${name}"]`) : null;
+    el?.scrollIntoView({ behavior: 'auto', block: 'center' });
+    el?.focus({ preventScroll: true });
+  }
+
   onSubmit() {
     if (this.leadForm.invalid) {
       this.leadForm.markAllAsTouched();
+      this.issues.set(this.collectIssues());
+      this.focusFirstIssue();
       return;
     }
+    this.issues.set([]);
 
     this.isSubmitting.set(true);
     this.submitError.set(null);
     this.submitSuccess.set(false);
+    this.whatsappUrl.set(null);
 
     const formValue = this.leadForm.value;
 
@@ -464,30 +527,44 @@ export class HeroComponent implements OnInit, OnDestroy {
       alumnoNombre: formValue.alumnoNombre,
       nivel: formValue.nivel,
       grado: formValue.grado,
+      aceptaPoliticaDatos: formValue.aceptaPoliticaDatos === true,
+      aceptaTerminos: formValue.aceptaTerminos === true,
       website: formValue.website
     }).subscribe({
       next: (response) => {
+        // Éxito solo si el backend confirmó el registro (data.id presente).
         this.isSubmitting.set(false);
         this.submitSuccess.set(true);
-
-        // Abrir WhatsApp con el payload prellenado auditable
-        if (response.whatsappRedirectUrl) {
-          setTimeout(() => {
-            window.open(response.whatsappRedirectUrl, '_blank');
-          }, 800);
-        }
+        this.whatsappUrl.set(this.safeWhatsappUrl(response.data?.whatsappRedirectUrl));
 
         this.leadForm.reset({
           nivel: 'PRIMARIA',
           grado: '1° de Primaria',
+          aceptaPoliticaDatos: false,
+          aceptaTerminos: false,
           website: ''
         });
         this.nivelSeleccionado.set('PRIMARIA');
       },
-      error: () => {
+      error: (err: unknown) => {
         this.isSubmitting.set(false);
-        this.submitError.set('Ocurrió un error al enviar el formulario. Por favor comuníquese directamente a nuestro WhatsApp: 966 057 981.');
+        const msg = err instanceof Error ? err.message : 'No se pudo registrar su solicitud.';
+        this.submitError.set(`${msg} Si lo prefiere, escríbanos al WhatsApp ${BRAND.contact.whatsappDisplay}.`);
       }
     });
+  }
+
+  /** Solo se enlazan URLs https de WhatsApp; cualquier otro valor se descarta. */
+  private safeWhatsappUrl(url?: string): string | null {
+    if (!url) {
+      return null;
+    }
+    try {
+      const u = new URL(url);
+      const ok = u.protocol === 'https:' && (u.hostname === 'wa.me' || u.hostname === 'api.whatsapp.com');
+      return ok ? u.toString() : null;
+    } catch {
+      return null;
+    }
   }
 }
