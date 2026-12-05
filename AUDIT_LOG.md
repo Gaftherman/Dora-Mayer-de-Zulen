@@ -1225,3 +1225,8 @@ ivelSeleccionado, dynamic grade options, and flexible contact validator.
 - **Causa probable (no confirmada):** `test_zz_limite_de_envios_responde_429` vacía el cubo por IP y el paso de Firefox empieza con él agotado.
 - **Cambio:** `demo-e2e.yml` reinicia el backend y espera `/api/levels` antes del paso de Firefox.
 - **Verificación:** pendiente del siguiente run.
+
+## Step 22.17: Cuarto CI verde (5-dic-2026)
+- **Resultado:** run 47501017938 (118efa1) en GitHub Actions: éxito. `unit-tests` y `selenium-mysql` (Chrome 11 escenarios + Firefox ARCO, analítica y móvil) en verde.
+- **Historial:** 58ef0c1 falló 3/11 (clic en secciones diferidas); dd05065 10/11; a848df9 falló por red (Maven Central) y, en el reintento, por el límite de envíos en Firefox; 118efa1 corrige con reinicio del backend.
+- **Pendiente:** PR #1 sigue en borrador, sin merge. 480/1280 en navegador requiere token real de Facebook.
