@@ -5,7 +5,10 @@ ALTER TABLE leads
     ADD COLUMN ip_address VARCHAR(45) NULL,
     ADD COLUMN user_agent VARCHAR(512) NULL,
     ADD COLUMN idempotency_key VARCHAR(36) NULL,
-    ADD COLUMN idempotency_fingerprint VARCHAR(64) NULL,
+    ADD COLUMN idempotency_fingerprint VARCHAR(64) NULL;
+
+-- TiDB no admite añadir una columna y una restricción sobre ella en el mismo ALTER.
+ALTER TABLE leads
     ADD CONSTRAINT uk_leads_idempotency_key UNIQUE (idempotency_key);
 
 ALTER TABLE reclamos

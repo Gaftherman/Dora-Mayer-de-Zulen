@@ -1262,3 +1262,11 @@ ivelSeleccionado, dynamic grade options, and flexible contact validator.
 ## Step 22.23: Decisión sobre invitaciones por estudiante (5-dic-2026)
 - **Decisión del usuario:** dejar el modelo actual. Una invitación por cuenta del apoderado, que da acceso a todos sus estudiantes; la bandeja muestra los estudiantes vinculados y la reemisión sobre cuenta activa exige `restablecer`. No se crea invitación por estudiante ni selección de estudiantes visibles.
 - **Pendiente externo:** probar la sincronización de Facebook con el token y la página institucionales (credenciales del colegio).
+
+## Step 22.24: Despliegue en Render + TiDB y migraciones compatibles (5-dic-2026)
+- **Render:** `dora-mayer-frontend` y `dora-mayer-backend` pasan del repositorio anterior a `Gaftherman/Dora-Mayer-de-Zulen`, rama `feat/plan-maestro-portal`. El frontend quedó en vivo; el backend falló en el arranque.
+- **Causa 1:** TiDB 8.5 no admite `CREATE TABLE … SELECT`, que Flyway usa para el baseline sobre un esquema no vacío. La base `doramayer` es del sitio antiguo (sin historial Flyway y sin columnas posteriores a V8), por lo que no sirve de base. Se dejó intacta y se usa `doramayer_v2`, vacía.
+- **Causa 2:** TiDB tampoco admite añadir una columna y una restricción sobre ella en el mismo `ALTER`. Afectaba a V9, V13 y V24: se separaron en dos sentencias (equivalente en MySQL).
+- **Verificación:** las 27 migraciones se ejecutaron en orden contra una base de prueba de TiDB 8.5.3 sin errores; `mvn clean test` 70 pruebas, 0 fallos (H2).
+- **Riesgo:** al cambiar V9/V13/V24 cambia su checksum. Una base MySQL que ya las aplicó (volumen local antiguo) requiere `flyway repair` o recrearse; la demo de CI parte de un volumen nuevo.
+- **Pendiente:** confirmar que el backend queda `live` y recorrer la demo en la URL pública. Credenciales de Render y TiDB no se guardan en el repositorio; la clave de API expuesta en el chat debe rotarse.
