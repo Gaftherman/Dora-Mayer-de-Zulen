@@ -89,7 +89,7 @@ public class Event {
     public String getFacebookPermalink() { return facebookPermalink; }
     public void setFacebookPermalink(String facebookPermalink) { this.facebookPermalink = facebookPermalink; }
 
-    public Integer getAnio() { return anio; }
+    public Integer getAnio() { return fecha == null ? anio : fecha.getYear(); }
     public void setAnio(Integer anio) { this.anio = anio; }
 
     public String getImagenes() { return imagenes; }

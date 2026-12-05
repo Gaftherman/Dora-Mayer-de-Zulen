@@ -8,7 +8,6 @@ import pe.edu.doramayer.domain.model.matricula.DocumentoIdentidad;
 import pe.edu.doramayer.domain.model.matricula.TelefonoCelular;
 import pe.edu.doramayer.domain.model.reclamaciones.*;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Service
@@ -26,14 +25,11 @@ public class RegistrarHojaReclamacionUseCase {
             return ApiResponseDto.error("Petición rechazada.");
         }
 
-        int currentYear = LocalDate.now().getYear();
-        int lastCorrelative = repositoryPort.findMaxCorrelativoByAnio(currentYear);
-        int nextCorrelative = lastCorrelative + 1;
-
-        CodigoReclamacion codigo = new CodigoReclamacion(currentYear, nextCorrelative);
         DocumentoIdentidad doc = new DocumentoIdentidad(cmd.reclamanteTipoDoc(), cmd.reclamanteNumeroDoc());
         TelefonoCelular cel = new TelefonoCelular(cmd.reclamanteTelefono());
         TipoAccion tipoAccion = TipoAccion.valueOf(cmd.tipoAccion());
+        LocalDateTime ahora = LocalDateTime.now(PlazoReclamacion.LIMA);
+        CodigoReclamacion codigo = repositoryPort.siguienteCodigo(ahora.getYear());
 
         LibroReclamaciones lr = new LibroReclamaciones(
                 null,
@@ -52,8 +48,8 @@ public class RegistrarHojaReclamacionUseCase {
                 tipoAccion,
                 cmd.detalleReclamacion(),
                 cmd.pedidoConsumidor(),
-                LocalDateTime.now(),
-                LocalDate.now().plusDays(21), // 15 días hábiles perentorios Indecopi
+                ahora,
+                PlazoReclamacion.fechaLimite(ahora.toLocalDate()),
                 "PENDIENTE",
                 clientIp
         );

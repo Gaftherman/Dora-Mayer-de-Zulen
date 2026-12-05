@@ -1,0 +1,12 @@
+[Unit]
+Description=Back up the Dora Mayer MySQL database off-site
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/doramayer/backup.env
+WorkingDirectory=/opt/doramayer/ops
+ExecStart=/bin/bash /opt/doramayer/ops/backup.sh
+MemoryMax=192M
+UMask=0077

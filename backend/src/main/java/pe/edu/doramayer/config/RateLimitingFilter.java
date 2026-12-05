@@ -1,8 +1,11 @@
 package pe.edu.doramayer.config;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.Bucket;
 import io.github.bucket4j.Refill;
+import jakarta.annotation.PostConstruct;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -10,11 +13,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.UrlPathHelper;
 
 import java.io.IOException;
 import java.time.Duration;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Filtro de Protección de Concurrencia y Anti-Spam por IP (Token Bucket).
@@ -24,7 +28,13 @@ import java.util.concurrent.ConcurrentHashMap;
 @Order(1)
 public class RateLimitingFilter implements Filter {
 
-    private final Map<String, Bucket> ipBuckets = new ConcurrentHashMap<>();
+    private static final Set<String> PUBLIC_WRITES = Set.of(
+            "/api/leads", "/api/contact", "/api/reclamos", "/api/privacy/arco",
+            "/api/portal/session", "/api/portal/chat",
+            "/api/portal/invite/setup", "/api/portal/invite/redeem");
+    private static final Pattern CHAT_MESSAGE = Pattern.compile("/api/portal/chat/[^/]+/messages");
+
+    private Cache<String, Bucket> ipBuckets;
 
     @Value("${app.security.rate-limit.capacity:5}")
     private long capacity;
@@ -35,6 +45,14 @@ public class RateLimitingFilter implements Filter {
     @Value("${app.security.rate-limit.refill-duration-seconds:60}")
     private long refillDurationSeconds;
 
+    @PostConstruct
+    void init() {
+        ipBuckets = Caffeine.newBuilder()
+                .expireAfterAccess(Duration.ofSeconds(refillDurationSeconds * 2))
+                .maximumSize(20_000)
+                .build();
+    }
+
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
@@ -42,14 +60,15 @@ public class RateLimitingFilter implements Filter {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
 
-        // Solo limitar peticiones POST (envío de formularios)
-        if ("POST".equalsIgnoreCase(httpRequest.getMethod())) {
-            String clientIp = extractClientIp(httpRequest);
-            Bucket bucket = ipBuckets.computeIfAbsent(clientIp, this::createNewBucket);
+        String path = UrlPathHelper.defaultInstance.getPathWithinApplication(httpRequest);
+        if ("POST".equalsIgnoreCase(httpRequest.getMethod())
+                && (PUBLIC_WRITES.contains(path) || CHAT_MESSAGE.matcher(path).matches())) {
+            Bucket bucket = ipBuckets.get(httpRequest.getRemoteAddr(), ignored -> createNewBucket());
 
             if (!bucket.tryConsume(1)) {
                 httpResponse.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
-                httpResponse.setContentType("application/json");
+                httpResponse.setHeader("Retry-After", Long.toString(refillDurationSeconds));
+                httpResponse.setContentType("application/problem+json");
                 httpResponse.setCharacterEncoding("UTF-8");
                 httpResponse.getWriter().write("""
                     {
@@ -67,17 +86,10 @@ public class RateLimitingFilter implements Filter {
         chain.doFilter(request, response);
     }
 
-    private Bucket createNewBucket(String key) {
+    private Bucket createNewBucket() {
         Refill refill = Refill.intervally(refillTokens, Duration.ofSeconds(refillDurationSeconds));
         Bandwidth limit = Bandwidth.classic(capacity, refill);
         return Bucket.builder().addLimit(limit).build();
     }
 
-    private String extractClientIp(HttpServletRequest request) {
-        String xfHeader = request.getHeader("X-Forwarded-For");
-        if (xfHeader == null || xfHeader.isEmpty() || "unknown".equalsIgnoreCase(xfHeader)) {
-            return request.getRemoteAddr();
-        }
-        return xfHeader.split(",")[0].trim();
-    }
 }

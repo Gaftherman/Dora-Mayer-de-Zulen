@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { OutlineIconComponent } from '../icon/outline-icon.component';
+import { BRAND } from '../../config/brand.config';
 import { PortalApiService } from '../../services/portal-api.service';
 import { TestimonialModel } from '../../models/portal.models';
 
@@ -19,17 +20,17 @@ import { TestimonialModel } from '../../models/portal.models';
   imports: [CommonModule, OutlineIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section id="testimonios" class="py-20 bg-white border-b border-[#0F296B]/15 overflow-hidden select-none">
+    <section id="testimonios" class="py-20 bg-white border-b border-brand-navy/15 overflow-hidden select-none">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         
         <!-- Header de Sección Sobrio y Editorial -->
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 pb-6 border-b border-[#0F296B]/15">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 pb-6 border-b border-brand-navy/15">
           <div class="space-y-2 max-w-2xl">
-            <div class="inline-flex items-center space-x-2 bg-white text-[#0F296B] font-sans text-xs uppercase px-3.5 py-1.5 font-bold tracking-wider border border-[#0F296B]/15 rounded-full shadow-2xs">
-              <span class="w-2 h-2 rounded-full bg-[#FBB600] shrink-0"></span>
+            <div class="inline-flex items-center space-x-2 bg-white text-brand-navy font-sans text-xs uppercase px-3.5 py-1.5 font-bold tracking-wider border border-brand-navy/15 rounded-full shadow-2xs">
+              <span class="w-2 h-2 rounded-full bg-brand-gold shrink-0"></span>
               <span>Voces de nuestra comunidad mayerina</span>
             </div>
-            <h2 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F296B] tracking-tight">
+            <h2 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-brand-navy tracking-tight">
               Voces de la Familia Mayerina
             </h2>
             <p class="font-sans text-sm text-slate-600 leading-relaxed font-normal">
@@ -38,7 +39,7 @@ import { TestimonialModel } from '../../models/portal.models';
           </div>
           
           <div class="hidden md:flex items-center space-x-2 font-sans text-xs text-slate-500 font-medium">
-            <span class="w-2 h-2 rounded-full bg-[#254EB6]"></span>
+            <span class="w-2 h-2 rounded-full bg-brand-action"></span>
             <span>Testimonios registrados en archivo escolar</span>
           </div>
         </div>
@@ -60,7 +61,7 @@ import { TestimonialModel } from '../../models/portal.models';
               (mouseenter)="pauseAutoPlay()"
               (mouseleave)="resumeAutoPlay()"
               aria-label="Página anterior de testimonios"
-              class="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-[#0F296B] text-[#0F296B] hover:text-white border border-[#0F296B]/25 shadow-md hover:shadow-lg flex items-center justify-center font-bold text-lg cursor-pointer transition-all duration-300 focus:outline-hidden focus:ring-2 focus:ring-[#254EB6]"
+              class="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-brand-navy text-brand-navy hover:text-white border border-brand-navy/25 shadow-md hover:shadow-lg flex items-center justify-center font-bold text-lg cursor-pointer transition-all duration-300 focus:outline-hidden focus:ring-2 focus:ring-brand-action"
             >
               <span class="font-mono text-xl sm:text-2xl leading-none select-none">&lt;</span>
             </button>
@@ -83,16 +84,16 @@ import { TestimonialModel } from '../../models/portal.models';
                     <div
                       (mouseenter)="pauseAutoPlay()"
                       (mouseleave)="resumeAutoPlay()"
-                      class="bg-[#F4F6FB] rounded-sm p-6 border border-[#0F296B]/15 shadow-card-soft hover:shadow-card-elevated hover:-translate-y-1 transition-all duration-300 min-h-[380px] sm:min-h-[390px] flex flex-col justify-between"
+                      class="bg-[#F4F6FB] rounded-sm p-6 border border-brand-navy/15 shadow-card-soft hover:shadow-card-elevated hover:-translate-y-1 transition-all duration-300 min-h-[380px] sm:min-h-[390px] flex flex-col justify-between"
                     >
                       
                       <!-- Encabezado de Tarjeta con Etiqueta Cálida Humana -->
                       <div class="space-y-3">
-                        <div class="flex items-center justify-between border-b border-[#0F296B]/10 pb-2.5">
-                          <span class="font-sans text-[11px] font-bold text-[#0F296B] uppercase tracking-wider truncate">
+                        <div class="flex items-center justify-between border-b border-brand-navy/10 pb-2.5">
+                          <span class="font-sans text-[11px] font-bold text-brand-navy uppercase tracking-wider truncate">
                             {{ item.detalle || ('Egresado Promoción ' + (item.id)) }}
                           </span>
-                          <div class="text-[#FBB600] text-2xl font-serif font-black leading-none">“</div>
+                          <div class="text-brand-gold text-2xl font-serif font-black leading-none">“</div>
                         </div>
 
                         <!-- Cita Testimonial en Cursiva -->
@@ -103,7 +104,7 @@ import { TestimonialModel } from '../../models/portal.models';
                         <button
                           type="button"
                           (click)="openModal(item)"
-                          class="font-sans text-xs font-bold text-[#254EB6] hover:text-[#0F296B] flex items-center space-x-1 uppercase transition-colors cursor-pointer pt-1"
+                          class="font-sans text-xs font-bold text-brand-action hover:text-brand-navy flex items-center space-x-1 uppercase transition-colors cursor-pointer pt-1"
                         >
                           <span>Leer completo</span>
                           <app-icon name="arrow-right" size="13"></app-icon>
@@ -111,8 +112,8 @@ import { TestimonialModel } from '../../models/portal.models';
                       </div>
 
                       <!-- Autor Institucional con Fotografía Real y Rostro Visible -->
-                      <div class="pt-3 border-t border-[#0F296B]/10 flex items-center space-x-3.5">
-                        <div class="w-14 h-14 rounded-sm border border-[#0F296B]/20 shadow-xs overflow-hidden bg-slate-200 shrink-0">
+                      <div class="pt-3 border-t border-brand-navy/10 flex items-center space-x-3.5">
+                        <div class="w-14 h-14 rounded-sm border border-brand-navy/20 shadow-xs overflow-hidden bg-slate-200 shrink-0">
                           <img
                             [src]="item.fotoUrl"
                             [alt]="item.nombre"
@@ -121,8 +122,8 @@ import { TestimonialModel } from '../../models/portal.models';
                           />
                         </div>
                         <div class="min-w-0">
-                          <div class="font-serif font-bold text-sm text-[#0F296B] truncate">{{ item.nombre }}</div>
-                          <div class="text-[11px] font-sans text-[#254EB6] font-bold uppercase truncate">{{ item.profesion }}</div>
+                          <div class="font-serif font-bold text-sm text-brand-navy truncate">{{ item.nombre }}</div>
+                          <div class="text-[11px] font-sans text-brand-action font-bold uppercase truncate">{{ item.profesion }}</div>
                           <div class="text-[10px] font-sans text-slate-500 uppercase font-medium truncate">{{ item.detalle }}</div>
                         </div>
                       </div>
@@ -142,7 +143,7 @@ import { TestimonialModel } from '../../models/portal.models';
               (mouseenter)="pauseAutoPlay()"
               (mouseleave)="resumeAutoPlay()"
               aria-label="Página siguiente de testimonios"
-              class="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-[#0F296B] text-[#0F296B] hover:text-white border border-[#0F296B]/25 shadow-md hover:shadow-lg flex items-center justify-center font-bold text-lg cursor-pointer transition-all duration-300 focus:outline-hidden focus:ring-2 focus:ring-[#254EB6]"
+              class="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-brand-navy text-brand-navy hover:text-white border border-brand-navy/25 shadow-md hover:shadow-lg flex items-center justify-center font-bold text-lg cursor-pointer transition-all duration-300 focus:outline-hidden focus:ring-2 focus:ring-brand-action"
             >
               <span class="font-mono text-xl sm:text-2xl leading-none select-none">&gt;</span>
             </button>
@@ -157,7 +158,7 @@ import { TestimonialModel } from '../../models/portal.models';
               <button
                 type="button"
                 (click)="goToPage(idx)"
-                [class]="currentPage() === idx ? 'w-8 bg-[#254EB6]' : 'w-2.5 bg-slate-300 hover:bg-slate-400'"
+                [class]="currentPage() === idx ? 'w-8 bg-brand-action' : 'w-2.5 bg-slate-300 hover:bg-slate-400'"
                 class="h-2 rounded-full transition-all duration-300 cursor-pointer"
                 [attr.aria-label]="'Ir a página de testimonios ' + (idx + 1)"
               ></button>
@@ -170,20 +171,20 @@ import { TestimonialModel } from '../../models/portal.models';
       <!-- MODAL CENTRADO ACCESIBLE PARA LECTURA COMPLETA -->
       @if (selectedTestimonial(); as modalItem) {
         <div
-          class="fixed inset-0 z-50 bg-[#0F296B]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-modalFadeIn"
+          class="fixed inset-0 z-50 bg-brand-navy/70 flex items-center justify-center p-4 overflow-y-auto animate-modalFadeIn"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-testimonio-nombre"
           (click)="closeModal()"
         >
           <div
-            class="bg-white rounded-sm border border-[#0F296B]/25 max-w-xl w-full p-6 sm:p-8 space-y-6 shadow-card-elevated relative my-8"
+            class="bg-white rounded-sm border border-brand-navy/25 max-w-xl w-full p-6 sm:p-8 space-y-6 shadow-card-elevated relative my-8"
             (click)="$event.stopPropagation()"
           >
             <!-- Cabecera del Modal -->
-            <div class="flex items-start justify-between border-b border-[#0F296B]/15 pb-4">
+            <div class="flex items-start justify-between border-b border-brand-navy/15 pb-4">
               <div class="flex items-center space-x-4">
-                <div class="w-16 h-16 rounded-sm border border-[#0F296B]/20 shadow-xs overflow-hidden bg-slate-100 shrink-0">
+                <div class="w-16 h-16 rounded-sm border border-brand-navy/20 shadow-xs overflow-hidden bg-slate-100 shrink-0">
                   <img
                     [src]="modalItem.fotoUrl"
                     [alt]="modalItem.nombre"
@@ -191,10 +192,10 @@ import { TestimonialModel } from '../../models/portal.models';
                   />
                 </div>
                 <div>
-                  <h3 id="modal-testimonio-nombre" class="font-serif text-lg font-bold text-[#0F296B]">
+                  <h3 id="modal-testimonio-nombre" class="font-serif text-lg font-bold text-brand-navy">
                     {{ modalItem.nombre }}
                   </h3>
-                  <div class="font-sans text-xs font-bold text-[#254EB6] uppercase">
+                  <div class="font-sans text-xs font-bold text-brand-action uppercase">
                     {{ modalItem.profesion }}
                   </div>
                   <div class="font-sans text-[11px] text-slate-500 uppercase font-medium">
@@ -206,7 +207,7 @@ import { TestimonialModel } from '../../models/portal.models';
               <button
                 type="button"
                 (click)="closeModal()"
-                class="p-1 rounded-sm text-slate-400 hover:text-[#0F296B] transition-colors cursor-pointer"
+                class="p-1 rounded-sm text-slate-400 hover:text-brand-navy transition-colors cursor-pointer"
                 aria-label="Cerrar testimonio"
               >
                 <app-icon name="close" size="22"></app-icon>
@@ -214,17 +215,17 @@ import { TestimonialModel } from '../../models/portal.models';
             </div>
 
             <!-- Cita Completa -->
-            <div class="space-y-3 font-sans text-slate-700 text-sm sm:text-base leading-relaxed italic border-l-2 border-[#FBB600] pl-4 py-1">
+            <div class="space-y-3 font-sans text-slate-700 text-sm sm:text-base leading-relaxed italic border-l-2 border-brand-gold pl-4 py-1">
               “{{ modalItem.texto }}”
             </div>
 
             <!-- Pie del Modal -->
             <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-sans">
-              <span class="font-semibold text-[#0F296B]">I.E.P. Dora Mayer de Zulen</span>
+              <span class="font-semibold text-brand-navy">{{ brand.identity.shortName }}</span>
               <button
                 type="button"
                 (click)="closeModal()"
-                class="px-5 py-2 bg-[#254EB6] hover:bg-[#0F296B] text-white rounded-sm font-bold uppercase text-xs transition cursor-pointer"
+                class="px-5 py-2 bg-brand-action hover:bg-brand-navy text-white rounded-sm font-bold uppercase text-xs transition cursor-pointer"
               >
                 Cerrar
               </button>
@@ -239,6 +240,7 @@ import { TestimonialModel } from '../../models/portal.models';
 })
 export class TestimonialsComponent implements OnInit, OnDestroy {
   private api = inject(PortalApiService);
+  readonly brand = BRAND;
 
   testimonials = signal<TestimonialModel[]>([]);
   selectedTestimonial = signal<TestimonialModel | null>(null);
@@ -334,7 +336,8 @@ export class TestimonialsComponent implements OnInit, OnDestroy {
 
   private startAutoPlay() {
     this.stopAutoPlay();
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Sin timers en servidor ni con movimiento reducido.
+    if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
     this.autoPlayTimer = setInterval(() => {

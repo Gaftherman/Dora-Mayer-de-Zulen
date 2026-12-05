@@ -3,19 +3,18 @@ services:
   # 1. BASE DE DATOS LOCAL COMPATIBLE CON TIDB SERVERLESS (MYSQL 8.3)
   # ---------------------------------------------------------------------------
   dora-mayer-db:
-    image: mysql:8.3
-    container_name: dora-mayer-db
+    image: mysql:8.4
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: mayerino1957
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: doramayer
-    ports:
-      - "3306:3306"
+      MYSQL_USER: portal
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
     volumes:
       - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - dora_mayer_db_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pmayerino1957"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -31,7 +30,6 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: dora-mayer-backend
     restart: always
     environment:
       SPRING_PROFILES_ACTIVE: prod
@@ -40,11 +38,11 @@ services:
       TIDB_HOST: dora-mayer-db
       TIDB_PORT: 3306
       TIDB_DATABASE: doramayer
-      TIDB_USER: root
-      TIDB_PASSWORD: mayerino1957
+      TIDB_USER: portal
+      TIDB_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
       CORS_ALLOWED_ORIGINS: "http://localhost:4200,http://localhost:8081,http://localhost,https://doramayerdezulen.edu.pe"
     ports:
-      - "8081:8080"
+      - "127.0.0.1:8081:8080"
     depends_on:
       dora-mayer-db:
         condition: service_healthy
@@ -65,10 +63,9 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: dora-mayer-frontend
     restart: always
     ports:
-      - "4200:80"
+      - "127.0.0.1:4200:80"
     depends_on:
       - dora-mayer-backend
     networks:

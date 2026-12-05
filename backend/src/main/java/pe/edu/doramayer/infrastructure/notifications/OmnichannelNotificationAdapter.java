@@ -19,12 +19,6 @@ public class OmnichannelNotificationAdapter implements OmnichannelNotificationPo
     @Value("${app.school.whatsapp:+51 966057981}")
     private String rawWhatsappNumber;
 
-    @Value("${app.school.secretaria-email:secretaria@doramayerdezulen.edu.pe}")
-    private String secretariaEmail;
-
-    @Value("${app.school.backup-email:doramayer1957@gmail.com}")
-    private String backupEmail;
-
     @Override
     public String generateWhatsAppEnrollmentUrl(LeadMatricula lead) {
         String cleanNumber = rawWhatsappNumber.replaceAll("[^0-9]", "");
@@ -58,7 +52,6 @@ public class OmnichannelNotificationAdapter implements OmnichannelNotificationPo
     @Async("virtualThreadTaskExecutor")
     @Override
     public void sendLeadConfirmationEmailAsync(LeadMatricula lead) {
-        log.info("[DDD ADAPTER NOTIFIER - VIRTUAL THREAD] Enviando confirmación de lead #{} a {} y copias {} / {}",
-                lead.getId(), lead.getCorreoElectronico(), secretariaEmail, backupEmail);
+        log.info("Confirmación de admisión pendiente de entrega para lead #{}", lead.getId());
     }
 }

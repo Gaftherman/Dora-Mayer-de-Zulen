@@ -12,6 +12,9 @@ import java.util.Optional;
 public interface ReclamoRepository extends JpaRepository<Reclamo, Long> {
     Optional<Reclamo> findByCodigoReclamacion(String codigoReclamacion);
 
-    @Query("SELECT COUNT(r) FROM Reclamo r WHERE r.codigoReclamacion LIKE :prefix%")
-    long countByPrefix(@Param("prefix") String prefix);
+    Optional<Reclamo> findByIdempotencyKey(String idempotencyKey);
+
+    @Query("select max(cast(substring(r.codigoReclamacion, 13) as integer)) from Reclamo r "
+            + "where r.codigoReclamacion like concat(:prefix, '%')")
+    Optional<Integer> maxCorrelativoPorPrefijo(@Param("prefix") String prefix);
 }

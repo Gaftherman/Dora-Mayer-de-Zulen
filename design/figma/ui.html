@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 12px/1.4 Inter, system-ui, sans-serif; margin: 0; padding: 14px; color: #1E2A4A; }
+  h1 { font-size: 13px; margin: 0 0 6px; color: #0F296B; }
+  p { margin: 0 0 10px; color: #475569; }
+  label { display: block; font-weight: 600; margin-bottom: 4px; }
+  input[type=file] { width: 100%; margin-bottom: 12px; }
+  button { padding: 8px 12px; border: 0; border-radius: 4px; cursor: pointer; font-weight: 700; }
+  #go { background: #0F296B; color: #fff; }
+  #cancel { background: #E2E8F0; color: #1E2A4A; margin-left: 6px; }
+</style>
+</head>
+<body>
+  <h1>Frames demo Dora Mayer</h1>
+  <p>Crea 9 frames editables: Portada, Familia y Secretaría a 360, 768 y 1280 px. Datos ficticios.</p>
+  <label for="crest">Escudo (opcional, PNG/JPG local)</label>
+  <input id="crest" type="file" accept="image/png,image/jpeg">
+  <button id="go" type="button">Crear frames</button>
+  <button id="cancel" type="button">Cancelar</button>
+<script>
+  document.getElementById('go').onclick = async () => {
+    const file = document.getElementById('crest').files[0];
+    const crest = file ? new Uint8Array(await file.arrayBuffer()) : null;
+    parent.postMessage({ pluginMessage: { type: 'build', crest } }, '*');
+  };
+  document.getElementById('cancel').onclick = () => {
+    parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
+  };
+</script>
+</body>
+</html>

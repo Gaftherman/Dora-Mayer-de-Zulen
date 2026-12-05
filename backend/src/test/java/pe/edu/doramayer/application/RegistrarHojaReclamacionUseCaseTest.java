@@ -11,6 +11,8 @@ import pe.edu.doramayer.application.dto.RegistrarReclamacionCommand;
 import pe.edu.doramayer.application.usecase.reclamaciones.RegistrarHojaReclamacionUseCase;
 import pe.edu.doramayer.domain.model.reclamaciones.LibroReclamaciones;
 import pe.edu.doramayer.domain.model.reclamaciones.LibroReclamacionesRepositoryPort;
+import pe.edu.doramayer.domain.model.reclamaciones.CodigoReclamacion;
+import pe.edu.doramayer.domain.model.reclamaciones.PlazoReclamacion;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -32,8 +34,8 @@ class RegistrarHojaReclamacionUseCaseTest {
     @Test
     @DisplayName("Debe generar el siguiente correlativo y asignar plazo de 15 días hábiles")
     void shouldGenerateCorrelativeAndDeadline() {
-        int currentYear = LocalDate.now().getYear();
-        when(repositoryPort.findMaxCorrelativoByAnio(currentYear)).thenReturn(5);
+        int currentYear = LocalDate.now(PlazoReclamacion.LIMA).getYear();
+        when(repositoryPort.siguienteCodigo(currentYear)).thenReturn(new CodigoReclamacion(currentYear, 6));
 
         RegistrarReclamacionCommand cmd = new RegistrarReclamacionCommand(
                 "DNI",

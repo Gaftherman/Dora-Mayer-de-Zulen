@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "installationId": "dora-mayer-de-zulen",
+  "analytics": {
+    "gaMeasurementId": ""
+  },
+  "identity": {
+    "shortName": "I.E.P. Dora Mayer de Zulen",
+    "legalName": "Institución Educativa Privada \"Dora Mayer de Zulen\"",
+    "motto": "Estudio – Trabajo – Amistad",
+    "foundedYear": 1957,
+    "city": "Rímac",
+    "crestUrl": "/images/insignia.png",
+    "crestAlt": "Insignia Oficial I.E.P. Dora Mayer de Zulen"
+  },
+  "palette": {
+    "navy": "#0F296B",
+    "sky": "#0284C7",
+    "gold": "#F59E0B",
+    "red": "#DC2626",
+    "fog": "#F8FAFC",
+    "action": "#254EB6"
+  },
+  "contact": {
+    "phoneDisplay": "(01) 481 5770",
+    "phoneTel": "+5114815770",
+    "whatsappE164": "51966057981",
+    "whatsappDisplay": "966 057 981",
+    "emails": ["secretaria@doramayerdezulen.edu.pe", "doramayer1957@gmail.com"],
+    "address": "Calle Ricardo Bentín 749, Urb. Ventura Rossi, Rímac, Lima",
+    "addressShort": "Calle Ricardo Bentín 749, Urb. Ventura Rossi, Rímac",
+    "mapQuery": "Calle Ricardo Bentin 749, Rimac, Lima",
+    "facebookUrl": "https://www.facebook.com/iepdoramayerdezulen/",
+    "facebookHandle": "@iepdoramayerdezulen",
+    "scheduleLabel": "Atención: Lunes a Viernes 8:00 AM – 3:00 PM"
+  },
+  "header": {
+    "tagline": "Estudio, Trabajo y Amistad · Rímac",
+    "badgeTemplate": "FUNDADO EN {foundedYear} · {years} AÑOS EN EL RÍMAC"
+  },
+  "hero": {
+    "badge": "Fundado en 1957 · Rímac",
+    "title": "Formación con valores, rigor y calidez en el corazón del Rímac",
+    "subtitle": "Acompañamos a su hijo desde Inicial hasta Secundaria con tareas realizadas en el colegio, psicopedagogía continua y un entorno seguro donde aprender es crecer en familia.",
+    "primaryCta": "Solicitar información",
+    "visitCta": "Agendar visita",
+    "visitMessage": "Hola, deseo agendar una visita guiada a la sede del colegio Dora Mayer de Zulen.",
+    "quickLinks": [
+      {
+        "label": "Familia Mayerina (Ratificación)",
+        "message": "Hola, soy familia mayerina y deseo información para la ratificación de matrícula de mi hijo."
+      },
+      {
+        "label": "Vacaciones Útiles",
+        "message": "Hola, deseo información sobre talleres y horarios de Vacaciones Útiles."
+      }
+    ],
+    "formTitle": "Solicite su vacante escolar",
+    "formSubtitle": "Complete los datos básicos y continuaremos su atención personalizada por WhatsApp.",
+    "imageBase": "/images/optimized/banner_001"
+  },
+  "footer": {
+    "sectionBadge": "Atención directa y sede central",
+    "sectionTitle": "Contáctanos o Visítanos en el Rímac",
+    "sectionIntro": "Nuestra secretaría y equipo directivo están a tu disposición para orientarte sobre vacantes, pensiones y visitas guiadas a las instalaciones.",
+    "sedeTitle": "Sede Central · Ventura Rossi",
+    "copyrightSuffix": "Rímac, Lima, Perú. Todos los derechos reservados."
+  }
+}

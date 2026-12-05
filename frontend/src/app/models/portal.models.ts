@@ -47,6 +47,8 @@ export interface LeadSubmission {
   alumnoNombre: string;
   nivel: 'INICIAL' | 'PRIMARIA' | 'SECUNDARIA';
   grado: string;
+  aceptaPoliticaDatos: boolean;
+  aceptaTerminos: boolean;
   website?: string; // Honeypot
 }
 
@@ -56,6 +58,7 @@ export interface ContactSubmission {
   correo: string;
   asunto: string;
   mensaje: string;
+  aceptaPoliticaDatos: boolean;
   website?: string;
 }
 
@@ -71,6 +74,7 @@ export interface ReclamoSubmission {
   descripcionBienServicio: string;
   detalle: string;
   pedido: string;
+  aceptaPoliticaDatos: boolean;
   website?: string;
 }
 
@@ -78,8 +82,19 @@ export interface ApiResponse<T> {
   success: boolean;
   message: string;
   data: T;
-  whatsappRedirectUrl?: string;
   timestamp: string;
+}
+
+/** data devuelto por POST /api/leads (confirmado solo tras commit). */
+export interface LeadResult {
+  id: number;
+  whatsappRedirectUrl?: string;
+  links?: Record<string, string>;
+}
+
+/** data devuelto por POST /api/reclamos. */
+export interface ReclamoResult {
+  codigoReclamacion: string;
 }
 
 // Aliases para compatibilidad existente
@@ -87,3 +102,12 @@ export type EventoResponse = EventModel;
 export type LeadMatriculaRequest = LeadSubmission;
 export type MensajeContactoRequest = ContactSubmission;
 export type LibroReclamacionesRequest = ReclamoSubmission;
+
+export interface ArcoSubmission {
+  tipo: 'ACCESO' | 'RECTIFICACION' | 'CANCELACION' | 'OPOSICION' | 'REVOCACION';
+  nombre: string;
+  documento: string;
+  correo: string;
+  detalle: string;
+  website: string;
+}

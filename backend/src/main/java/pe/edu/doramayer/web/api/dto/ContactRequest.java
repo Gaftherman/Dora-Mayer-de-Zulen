@@ -1,7 +1,9 @@
 package pe.edu.doramayer.web.api.dto;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record ContactRequest(
@@ -10,7 +12,7 @@ public record ContactRequest(
         String nombre,
 
         @NotBlank(message = "El celular es obligatorio")
-        @Size(min = 9, max = 20)
+        @Pattern(regexp = "9[0-9]{8}", message = "Ingrese un celular peruano de 9 dígitos")
         String celular,
 
         @NotBlank(message = "El correo electrónico es obligatorio")
@@ -23,7 +25,11 @@ public record ContactRequest(
         String asunto,
 
         @NotBlank(message = "El mensaje no puede estar vacío")
+        @Size(max = 4000)
         String mensaje,
+
+        @AssertTrue(message = "Debe aceptar la política de tratamiento de datos")
+        boolean aceptaPoliticaDatos,
 
         // Honeypot anti-spam
         String website

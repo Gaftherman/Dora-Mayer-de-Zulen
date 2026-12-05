@@ -5,6 +5,7 @@ import pe.edu.doramayer.domain.model.matricula.DocumentoIdentidad;
 import pe.edu.doramayer.domain.model.matricula.TelefonoCelular;
 import pe.edu.doramayer.domain.model.reclamaciones.*;
 import pe.edu.doramayer.repository.LibroReclamacionesRepository;
+import pe.edu.doramayer.service.CorrelativoReclamacionService;
 
 import java.util.Optional;
 
@@ -12,9 +13,12 @@ import java.util.Optional;
 public class LibroReclamacionesRepositoryAdapter implements LibroReclamacionesRepositoryPort {
 
     private final LibroReclamacionesRepository jpaRepository;
+    private final CorrelativoReclamacionService correlativos;
 
-    public LibroReclamacionesRepositoryAdapter(LibroReclamacionesRepository jpaRepository) {
+    public LibroReclamacionesRepositoryAdapter(LibroReclamacionesRepository jpaRepository,
+                                               CorrelativoReclamacionService correlativos) {
         this.jpaRepository = jpaRepository;
+        this.correlativos = correlativos;
     }
 
     @Override
@@ -54,9 +58,8 @@ public class LibroReclamacionesRepositoryAdapter implements LibroReclamacionesRe
     }
 
     @Override
-    public int findMaxCorrelativoByAnio(int anio) {
-        Integer max = jpaRepository.findMaxCorrelativoByAnio(anio);
-        return max != null ? max : 0;
+    public CodigoReclamacion siguienteCodigo(int anio) {
+        return correlativos.siguiente(anio);
     }
 
     private LibroReclamaciones toDomain(pe.edu.doramayer.domain.LibroReclamaciones entity) {

@@ -1,0 +1,257 @@
+<main class="portal">
+  <header class="portal-header">
+    <a href="/">Inicio del colegio</a>
+    <h1>Secretaría</h1>
+    @if (session.current(); as account) {
+      <div class="portal-header-row">
+        <p>{{ account.displayName }}</p>
+        @if (account.role === 'SECRETARIA') {
+          <a href="/editor">Editar sitio institucional</a>
+        }
+        <button type="button" class="secondary" [disabled]="session.loggingOut() || busy()" (click)="logout()">
+          Cerrar sesión
+        </button>
+      </div>
+    }
+  </header>
+  <p class="feedback error" aria-live="polite">{{ session.error() || error() }}</p>
+  <p class="feedback" role="status">{{ feedback() }}</p>
+  @if (session.checking()) {
+    <p>Verificando sesión…</p>
+  } @else if (!session.current()) {
+    @if (session.available()) {
+      <app-portal-login area="STAFF" (signedIn)="signedIn($event)" />
+    }
+  } @else {
+    <div class="dashboard" [attr.aria-busy]="busy()">
+      @if (session.current()?.role === 'SECRETARIA') {
+      <section class="card" aria-labelledby="inbox-heading">
+        <div class="actions">
+          <h2 id="inbox-heading">Bandeja de atención</h2>
+          <button type="button" class="secondary" [disabled]="busy()" (click)="refresh()">Actualizar bandeja</button>
+        </div>
+        <div class="inbox" [class.has-thread]="thread()">
+        @if (data(); as staff) {
+          <ul class="items inbox-list">
+            @if (awaitingStaff()) { <li role="status">{{ awaitingStaff() }} conversación(es) solicitan atención de secretaría.</li> }
+            @for (conversation of staff.conversations; track conversation.reference) {
+              <li>
+                <button type="button" class="secondary" [disabled]="busy()"
+                  [attr.aria-pressed]="thread()?.conversation?.reference === conversation.reference"
+                  (click)="select(conversation.reference)">
+                  {{ channelName(conversation.channel) }} · {{ conversation.reference.slice(0, 8) }}
+                </button>
+                <p class="muted">
+                  {{ conversation.state === 'CLOSED' ? 'Cerrada' : conversation.assignedTo
+                    ? 'Asignada a ' + conversation.assignedTo : conversation.handoffRequested
+                    ? 'Solicita atención' : 'Por atender' }}
+                </p>
+              </li>
+            } @empty {
+              <li>Aún no hay conversaciones.</li>
+            }
+          </ul>
+        }
+        @if (thread(); as selected) {
+          <div class="inbox-thread">
+          <button type="button" class="secondary back-to-list" (click)="backToList()">← Volver a la lista</button>
+          <h3 id="thread-heading">Conversación {{ selected.conversation.reference.slice(0, 8) }}</h3>
+          <ol class="items messages" tabindex="0" aria-labelledby="thread-heading">
+            @for (message of selected.messages; track message.id) {
+              <li>
+                <p class="muted">{{ message.direction === 'INBOUND' ? 'Visitante' : message.senderRole === 'BOT' ? 'Asistente' : message.senderRole === 'STAFF' ? 'Secretaría' : 'Colegio' }}
+                  @if (message.delivery === 'FAILED' || message.delivery === 'UNCERTAIN') { · Envío sin confirmar }
+                  @if (message.delivery === 'EXPIRED') { · Ventana de atención vencida }
+                  @if (message.delivery === 'PENDING') { · Envío pendiente }
+                </p>
+                <p class="body">{{ message.body }}</p>
+              </li>
+            }
+          </ol>
+          @if (!selected.conversation.assignedTo || selected.conversation.assignedTo === session.current()?.username) {
+            @if (selected.conversation.state === 'CLOSED') {
+              <button type="button" class="secondary" [disabled]="busy()" (click)="changeThread('reopen')">
+                Reabrir conversación
+              </button>
+            } @else {
+              @if (!selected.conversation.assignedTo) {
+                <button type="button" [disabled]="busy()" (click)="assign()">Tomar conversación</button>
+              } @else {
+                <form method="post" aria-labelledby="thread-heading" (submit)="$event.preventDefault(); reply()">
+                  <label for="staff-reply">Respuesta</label>
+                  <textarea id="staff-reply" name="reply" rows="2" maxlength="2000" required [formControl]="replyBody"></textarea>
+                  <button type="submit" [disabled]="busy()">Enviar respuesta</button>
+                </form>
+              }
+              <div class="actions">
+                @if (selected.conversation.assignedTo || selected.conversation.handoffRequested) {
+                  <button type="button" class="secondary" [disabled]="busy()" (click)="changeThread('release')">
+                    Reanudar atención automática
+                  </button>
+                }
+                <button type="button" class="secondary" [disabled]="busy()" (click)="changeThread('close')">
+                  Cerrar conversación
+                </button>
+              </div>
+            }
+          }
+          </div>
+        }
+        </div>
+      </section>
+      }
+      @if (session.current()?.role === 'TESORERIA') {
+      <section class="card" aria-labelledby="treasury-heading">
+        <h2 id="treasury-heading">Tesorería</h2>
+        <form method="post" aria-labelledby="treasury-heading" (submit)="$event.preventDefault(); previewFile(csvFile)">
+          <label for="treasury-csv">Archivo CSV o XLSX de saldos</label>
+          <p class="muted" id="treasury-format">Columnas cuenta,estudiante,periodo,saldo. Usa AAAA-MM y punto decimal.</p>
+          <input #csvFile type="file" id="treasury-csv" name="csv" accept=".csv,text/csv,.xlsx"
+            aria-describedby="treasury-format" required [disabled]="busy()" (change)="clearPreview()">
+          <button type="submit" [disabled]="busy()">Revisar archivo</button>
+        </form>
+        @if (preview(); as review) {
+          <h3 id="treasury-preview">Vista previa</h3>
+          <p role="status">{{ review.count }} saldo(s) válidos de {{ review.families }} familia(s); total S/ {{ review.total.toFixed(2) }}; {{ review.zeroBalances }} en S/ 0,00. Se muestran hasta 20 filas.</p>
+          <div class="table-wrap">
+            <table aria-labelledby="treasury-preview">
+              <thead><tr><th scope="col">Cuenta</th><th scope="col">Estudiante</th><th scope="col">Periodo</th><th scope="col">Saldo (S/)</th><th scope="col">Concepto</th><th scope="col">Vencimiento</th></tr></thead>
+              <tbody>
+                @for (row of review.rows; track row.number) {
+                  <tr><td>{{ row.accountCode }}</td><td>{{ row.studentCode }}</td><td>{{ row.period }}</td><td>{{ row.amount }}</td><td>{{ row.concept ?? '-' }}</td><td>{{ row.dueDate ?? '-' }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="actions">
+            <button type="button" [disabled]="busy()" (click)="importFile(csvFile)">Confirmar importación</button>
+            <button type="button" class="secondary" [disabled]="busy()" (click)="clearPreview()">Cancelar</button>
+          </div>
+        }
+        @if (data(); as staff) {
+          <ul class="items">
+            @for (receipt of staff.imports; track receipt.id) {
+              <li>
+                Lote {{ receipt.id }} · {{ receipt.count }} saldo(s) ·
+                <time [attr.datetime]="receipt.importedAt">{{ receipt.importedAt | date:'dd/MM/yyyy HH:mm':'-0500' }}</time>
+                @if (receipt.reversedAt) {
+                  <p class="muted">Revertido el {{ receipt.reversedAt | date:'dd/MM/yyyy HH:mm':'-0500' }}</p>
+                } @else if (receipt.reversible) {
+                  @if (reversal() === receipt.id) {
+                    <p>Se restaurarán los saldos anteriores de este lote.</p>
+                    <div class="actions">
+                      <button type="button" [disabled]="busy()" (click)="reverseBatch(receipt.id)">Confirmar reversión</button>
+                      <button type="button" class="secondary" [disabled]="busy()" (click)="reversal.set(null)">Cancelar</button>
+                    </div>
+                  } @else {
+                    <button type="button" class="secondary" [disabled]="busy()" (click)="reversal.set(receipt.id)">
+                      Revertir lote {{ receipt.id }}
+                    </button>
+                  }
+                }
+              </li>
+            }
+          </ul>
+        }
+      </section>
+      }
+      @if (session.current()?.role === 'SECRETARIA') {
+      <section class="card" aria-labelledby="publication-heading">
+        <h2 id="publication-heading">Publicar comunicado</h2>
+        <form method="post" aria-labelledby="publication-heading" [formGroup]="announcement" (ngSubmit)="publish()">
+          <div class="field">
+            <label for="notice-title">Título</label>
+            <input id="notice-title" name="title" formControlName="title" maxlength="120" required>
+          </div>
+          <div class="field">
+            <label for="notice-body">Mensaje</label>
+            <textarea id="notice-body" name="body" rows="4" formControlName="body" maxlength="4000" required></textarea>
+          </div>
+          <div class="field">
+            <label for="notice-audience">Destinatarios</label>
+            <select id="notice-audience" name="accountCode" formControlName="accountCode"
+              (change)="announcement.controls.studentCode.setValue('')">
+              <option value="">Todas las familias</option>
+              @for (family of data()?.families ?? []; track family.code) {
+                <option [value]="family.code">{{ family.name }} ({{ family.code }})</option>
+              }
+            </select>
+          </div>
+          @if (announcement.controls.accountCode.value; as familyCode) {
+            <div class="field">
+              <label for="notice-student">Estudiante</label>
+              <select id="notice-student" name="studentCode" formControlName="studentCode">
+                <option value="">Todos los estudiantes de esta familia</option>
+                @for (student of data()?.students ?? []; track student.code) {
+                  @if (student.accountCode === familyCode) {
+                    <option [value]="student.code">{{ student.name }}</option>
+                  }
+                }
+              </select>
+            </div>
+          }
+          <button type="submit" [disabled]="busy() || !data()">Publicar</button>
+        </form>
+      </section>
+      <section class="card" aria-labelledby="published-heading">
+        <h2 id="published-heading">Comunicados publicados</h2>
+        @if (data(); as staff) {
+          <ul class="items">
+            @for (notice of staff.announcements; track notice.id) {
+              <li>
+                <h3>{{ notice.title }}</h3>
+                <p class="muted">{{ notice.studentCode || notice.accountCode || 'Todas las familias' }}</p>
+                <p class="body">{{ notice.body }}</p>
+              </li>
+            } @empty {
+              <li>Aún no se han publicado comunicados.</li>
+            }
+          </ul>
+        }
+      </section>
+      <section class="card" aria-labelledby="arco-heading">
+        <h2 id="arco-heading">Solicitudes ARCO pendientes</h2>
+        @if (!data()?.arco?.length) {
+          <p>No hay solicitudes pendientes.</p>
+        } @else {
+          <ul>
+            @for (item of data()?.arco ?? []; track item.id) {
+              <li>
+                <p><strong>{{ item.codigo }}</strong> · {{ item.tipo }} · vence el {{ item.fechaLimite }}</p>
+                <p>{{ item.nombre }} ({{ item.documento }}) · {{ item.correo }}</p>
+                <p>{{ item.detalle }}</p>
+                <label [for]="'arco-res-' + item.id">Resolución</label>
+                <textarea [id]="'arco-res-' + item.id" rows="3" #res></textarea>
+                <div class="actions">
+                  <button type="button" [disabled]="busy()" (click)="resolveArco(item.id, 'ATENDIDA', res.value)">Marcar atendida</button>
+                  <button type="button" class="secondary" [disabled]="busy()" (click)="resolveArco(item.id, 'DENEGADA', res.value)">Denegar</button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+      <section class="card" aria-labelledby="invitation-heading">
+        <h2 id="invitation-heading">Invitar a una familia</h2>
+        <form method="post" aria-labelledby="invitation-heading" (submit)="$event.preventDefault(); invite(inviteFamily.value)">
+          <label for="invite-family">Familia</label>
+          <select #inviteFamily id="invite-family" name="accountCode" (change)="invitation.set(null)" required>
+            <option value="">Selecciona una familia</option>
+            @for (family of data()?.inviteFamilies ?? []; track family.code) {
+              <option [value]="family.code">{{ family.name }} ({{ family.code }})</option>
+            }
+          </select>
+          <button type="submit" [disabled]="busy() || !data()">Generar código</button>
+        </form>
+        @if (invitation(); as invite) {
+          <label for="invite-code">Código de invitación</label>
+          <input id="invite-code" name="invitationCode" [value]="invite.token" readonly autocomplete="off"
+            aria-describedby="invite-expires">
+          <p class="muted" id="invite-expires">Compártelo por un canal privado.
+            Vence el {{ invite.expiresAt | date:'dd/MM/yyyy HH:mm':'-0500' }}.</p>
+        }
+      </section>
+      }
+    </div>
+  }
+</main>

@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { OutlineIconComponent } from '../icon/outline-icon.component';
+import { BRAND } from '../../config/brand.config';
 import { PortalApiService } from '../../services/portal-api.service';
 import { LevelModel } from '../../models/portal.models';
 
@@ -18,16 +19,16 @@ import { LevelModel } from '../../models/portal.models';
   imports: [CommonModule, OutlineIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section id="niveles" class="py-20 bg-white border-b border-[#0F296B]/15">
+    <section id="niveles" class="py-20 bg-white border-b border-brand-navy/15">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
         <!-- Header Institucional Sobrio -->
         <div class="text-center max-w-3xl mx-auto space-y-3">
-          <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#0F296B]/5 text-[#0F296B] font-sans text-xs font-semibold uppercase tracking-wider border border-[#0F296B]/15">
-            <span class="w-2 h-2 rounded-full bg-[#FBB600]"></span>
+          <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-brand-navy/5 text-brand-navy font-sans text-xs font-semibold uppercase tracking-wider border border-brand-navy/15">
+            <span class="w-2 h-2 rounded-full bg-brand-gold"></span>
             <span>Propuesta Pedagógica</span>
           </div>
-          <h2 class="font-serif text-2xl sm:text-4xl font-bold text-[#0F296B] tracking-tight">
+          <h2 class="font-serif text-2xl sm:text-4xl font-bold text-brand-navy tracking-tight">
             Niveles Educativos
           </h2>
           <p class="font-sans text-sm sm:text-base text-slate-600 leading-relaxed">
@@ -43,21 +44,21 @@ import { LevelModel } from '../../models/portal.models';
               (keydown.enter)="openModal(lvl, $event)"
               (keydown.space)="openModal(lvl, $event)"
               tabindex="0"
-              class="group bg-white rounded-sm border border-[#0F296B]/15 shadow-card-soft hover:shadow-elevated transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-[#254EB6]"
+              class="group bg-white rounded-sm border border-brand-navy/15 shadow-card-soft hover:shadow-elevated transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-brand-action"
               [attr.aria-label]="'Ver detalles de ' + lvl.nombre"
             >
               <!-- Foto Real del Nivel -->
               <div class="relative h-60 sm:h-64 bg-slate-100 overflow-hidden">
                 <img
                   [src]="lvl.fotoUrl"
-                  [alt]="lvl.nombre + ' en I.E.P. Dora Mayer de Zulen'"
+                  [alt]="lvl.nombre + ' en ' + brand.identity.shortName"
                   class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"
                 />
-                <div class="absolute inset-0 bg-gradient-to-t from-[#0F296B]/80 via-transparent to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-brand-navy/80 via-transparent to-transparent"></div>
                 
                 <div class="absolute bottom-3 left-3 right-3 text-white">
-                  <span class="inline-block px-2.5 py-0.5 rounded-xs bg-[#FBB600] text-slate-950 font-sans font-bold text-[11px] uppercase tracking-wider mb-1">
+                  <span class="inline-block px-2.5 py-0.5 rounded-xs bg-brand-gold text-slate-950 font-sans font-bold text-[11px] uppercase tracking-wider mb-1">
                     {{ lvl.rangoEdades }}
                   </span>
                   <h3 class="font-serif text-xl font-bold text-white leading-tight">
@@ -72,7 +73,7 @@ import { LevelModel } from '../../models/portal.models';
                   {{ lvl.resumen }}
                 </p>
 
-                <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-sans font-bold text-[#254EB6] group-hover:text-[#0F296B] transition-colors">
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-sans font-bold text-brand-action group-hover:text-brand-navy transition-colors">
                   <span>Conocer propuesta y enfoque</span>
                   <app-icon name="arrow-right" size="14" className="transform group-hover:translate-x-1 transition-transform"></app-icon>
                 </div>
@@ -94,13 +95,13 @@ import { LevelModel } from '../../models/portal.models';
         >
           <!-- Backdrop Oscuro Translúcido con Desenfoque Leve -->
           <div
-            class="fixed inset-0 bg-black/55 backdrop-blur-xs transition-opacity duration-200"
+            class="fixed inset-0 bg-black/55 transition-opacity duration-200"
             (click)="closeModal()"
           ></div>
 
           <!-- Contenedor del Modal Centrado (Animación <= 200ms) -->
           <div
-            class="relative w-full max-w-2xl bg-white rounded-sm shadow-2xl border border-[#0F296B]/20 overflow-hidden z-10 max-h-[90vh] flex flex-col animate-modal-in"
+            class="relative w-full max-w-2xl bg-white rounded-sm shadow-2xl border border-brand-navy/20 overflow-hidden z-10 max-h-[90vh] flex flex-col animate-modal-in"
             (click)="$event.stopPropagation()"
           >
             <!-- Cabecera del Modal con Foto Nítida y Botón X -->
@@ -110,7 +111,7 @@ import { LevelModel } from '../../models/portal.models';
                 [alt]="level.nombre"
                 class="w-full h-full object-cover object-[center_30%]"
               />
-              <div class="absolute inset-0 bg-gradient-to-t from-[#0F296B]/90 via-[#0F296B]/40 to-transparent"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-brand-navy/90 via-brand-navy/40 to-transparent"></div>
 
               <!-- Botón X Accesible Arriba a la Derecha -->
               <button
@@ -124,7 +125,7 @@ import { LevelModel } from '../../models/portal.models';
               </button>
 
               <div class="absolute bottom-3 left-4 right-4 text-white">
-                <span class="inline-block px-2.5 py-0.5 rounded-xs bg-[#FBB600] text-slate-950 font-sans font-bold text-[11px] uppercase tracking-wider mb-1">
+                <span class="inline-block px-2.5 py-0.5 rounded-xs bg-brand-gold text-slate-950 font-sans font-bold text-[11px] uppercase tracking-wider mb-1">
                   {{ level.rangoEdades }}
                 </span>
                 <h3 [id]="'modal-title-' + level.slug" class="font-serif text-2xl sm:text-3xl font-bold text-white leading-tight">
@@ -138,7 +139,7 @@ import { LevelModel } from '../../models/portal.models';
               
               <!-- Qué Aprende el Alumno / Resumen Pedagógico -->
               <div class="space-y-2">
-                <h4 class="font-serif font-bold text-sm text-[#0F296B] uppercase tracking-wider">
+                <h4 class="font-serif font-bold text-sm text-brand-navy uppercase tracking-wider">
                   Enfoque Pedagógico
                 </h4>
                 <p class="font-sans text-sm sm:text-base text-slate-700 leading-relaxed font-normal">
@@ -148,13 +149,13 @@ import { LevelModel } from '../../models/portal.models';
 
               <!-- 3-4 Puntos Clave del Enfoque Institucional -->
               <div class="space-y-2.5">
-                <h4 class="font-serif font-bold text-sm text-[#0F296B] uppercase tracking-wider">
+                <h4 class="font-serif font-bold text-sm text-brand-navy uppercase tracking-wider">
                   Pilares de Aprendizaje
                 </h4>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   @for (punto of level.puntos; track punto) {
-                    <div class="flex items-start space-x-2.5 p-3 rounded-sm bg-[#F4F6FB] border border-[#0F296B]/10">
-                      <app-icon name="check-circle" size="16" className="text-[#254EB6] shrink-0 mt-0.5"></app-icon>
+                    <div class="flex items-start space-x-2.5 p-3 rounded-sm bg-[#F4F6FB] border border-brand-navy/10">
+                      <app-icon name="check-circle" size="16" className="text-brand-action shrink-0 mt-0.5"></app-icon>
                       <span class="font-sans text-xs sm:text-sm text-slate-800 font-medium leading-snug">
                         {{ punto }}
                       </span>
@@ -173,10 +174,10 @@ import { LevelModel } from '../../models/portal.models';
               <button
                 type="button"
                 (click)="solicitarVacante(level.slug)"
-                class="w-full sm:w-auto px-5 py-2.5 rounded-sm bg-[#254EB6] hover:bg-[#1D3FA2] text-white text-xs font-sans font-bold uppercase tracking-wider shadow-xs transition-all flex items-center justify-center space-x-2 cursor-pointer focus:outline-hidden"
+                class="w-full sm:w-auto px-5 py-2.5 rounded-sm bg-brand-action hover:bg-mayer-royal-600 text-white text-xs font-sans font-bold uppercase tracking-wider shadow-xs transition-all flex items-center justify-center space-x-2 cursor-pointer focus:outline-hidden"
               >
                 <span>Solicitar vacante para {{ level.nombre }}</span>
-                <app-icon name="arrow-right" size="14" className="text-[#FBB600]"></app-icon>
+                <app-icon name="arrow-right" size="14" className="text-brand-gold"></app-icon>
               </button>
             </div>
 
@@ -188,6 +189,7 @@ import { LevelModel } from '../../models/portal.models';
 })
 export class LevelsComponent implements OnInit {
   private api = inject(PortalApiService);
+  readonly brand = BRAND;
 
   levels = signal<LevelModel[]>([]);
   selectedLevel = signal<LevelModel | null>(null);

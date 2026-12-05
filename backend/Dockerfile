@@ -5,13 +5,11 @@ FROM maven:3.9.8-eclipse-temurin-21-alpine AS builder
 
 WORKDIR /build
 
-# Copiar POM y descargar dependencias para aprovechar caché de capas Docker
+ARG ENABLE_DEMO_METRICS=false
 COPY pom.xml .
-RUN mvn dependency:go-offline -B
-
-# Copiar código fuente y compilar JAR empaquetado ejecutando pruebas unitarias DDD
 COPY src ./src
-RUN mvn clean test package -B
+RUN --mount=type=cache,target=/root/.m2/repository,sharing=locked \
+    mvn -B -ntp -Ddemo.metrics="$ENABLE_DEMO_METRICS" clean package
 
 # =============================================================================
 # ETAPA 2: RUNTIME LIGERO CON ECLIPSE TEMURIN 21 JRE ALPINE

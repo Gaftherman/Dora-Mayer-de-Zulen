@@ -28,7 +28,8 @@ public class WebSecurityConfig {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
         config.setAllowedOrigins(Arrays.asList(allowedOrigins.split(",")));
-        config.setAllowedHeaders(List.of("Origin", "Content-Type", "Accept", "Authorization", "X-Requested-With"));
+        config.setAllowedHeaders(List.of("Origin", "Content-Type", "Accept", "Authorization", "X-Requested-With",
+                "Idempotency-Key"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "OPTIONS"));
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
@@ -52,6 +53,7 @@ public class WebSecurityConfig {
                 httpResponse.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
                 httpResponse.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
                 httpResponse.setHeader("Permissions-Policy", "geolocation=(), microphone=(), camera=()");
+                httpResponse.setHeader("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
 
                 chain.doFilter(request, response);
             }

@@ -1,0 +1,58 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    mem_limit: 1024m
+    command: ["--innodb-buffer-pool-size=384M", "--max-connections=25"]
+    environment:
+      MYSQL_DATABASE: doramayer
+      MYSQL_USER: portal
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?required}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?required}
+    volumes:
+      - db-data:/var/lib/mysql
+      - ../schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+  backend:
+    image: ${BACKEND_IMAGE:?Set immutable backend image digest}
+    restart: unless-stopped
+    mem_limit: 384m
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .backend.env
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_JPA_HIBERNATE_DDL_AUTO: none
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/doramayer?serverTimezone=UTC
+      TIDB_USER: portal
+      TIDB_PASSWORD: ${MYSQL_PASSWORD:?required}
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      JAVA_OPTS: -Xms64m -Xmx176m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 60s
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    mem_limit: 96m
+    ports: ["80:80","443:443"]
+    environment:
+      API_HOST: ${API_HOST:?required}
+      ORIGIN_PROXY_TOKEN: ${ORIGIN_PROXY_TOKEN:?required}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy-config:/config
+volumes:
+  db-data:
+  certificates:
+  caddy-config:

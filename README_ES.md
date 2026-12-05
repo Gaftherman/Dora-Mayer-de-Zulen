@@ -1,5 +1,7 @@
 # Institución Educativa Privada "Dora Mayer de Zulen"
 
+La demo integrada incluye admisión, atención multicanal y cuentas de familia y tesorería. Consulta el despliegue vigente en Pages + VPS y la configuración local en [Operación](docs/OPERACION.md), los accesos ficticios en [Portal de demo](docs/portal-demo.md) y las pruebas ejecutadas en [Auditoría](AUDIT_LOG.md). Las referencias históricas a Render/TiDB corresponden al prototipo anterior.
+
 <div align="center">
 
 ### Portal Web Institucional y Plataforma de Admisión Escolar

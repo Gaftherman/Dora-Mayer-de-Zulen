@@ -1,6 +1,7 @@
 package pe.edu.doramayer.domain;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -53,6 +54,18 @@ public class Reclamo {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    @Column(name = "fecha_limite_respuesta", updatable = false)
+    private LocalDate fechaLimiteRespuesta;
+
+    @Column(name = "consent_timestamp", updatable = false)
+    private LocalDateTime consentTimestamp;
+
+    @Column(name = "ip_address", length = 45, updatable = false)
+    private String ipAddress;
+
+    @Column(name = "user_agent", length = 512, updatable = false)
+    private String userAgent;
+
     public Reclamo() {}
 
     public Long getId() { return id; }
@@ -99,4 +112,32 @@ public class Reclamo {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public LocalDate getFechaLimiteRespuesta() { return fechaLimiteRespuesta; }
+    public void setFechaLimiteRespuesta(LocalDate fechaLimiteRespuesta) { this.fechaLimiteRespuesta = fechaLimiteRespuesta; }
+
+    @Column(name = "notice_version", length = 20)
+    private String noticeVersion;
+
+    @Column(name = "idempotency_key", length = 36, updatable = false, unique = true)
+    private String idempotencyKey;
+
+    @Column(name = "idempotency_fingerprint", length = 64, updatable = false)
+    private String idempotencyFingerprint;
+
+    public String getNoticeVersion() { return noticeVersion; }
+    public void setNoticeVersion(String noticeVersion) { this.noticeVersion = noticeVersion; }
+    public String getIdempotencyKey() { return idempotencyKey; }
+    public void setIdempotencyKey(String idempotencyKey) { this.idempotencyKey = idempotencyKey; }
+    public String getIdempotencyFingerprint() { return idempotencyFingerprint; }
+    public void setIdempotencyFingerprint(String idempotencyFingerprint) { this.idempotencyFingerprint = idempotencyFingerprint; }
+
+    public LocalDateTime getConsentTimestamp() { return consentTimestamp; }
+    public void setConsentTimestamp(LocalDateTime consentTimestamp) { this.consentTimestamp = consentTimestamp; }
+
+    public String getIpAddress() { return ipAddress; }
+    public void setIpAddress(String ipAddress) { this.ipAddress = ipAddress; }
+
+    public String getUserAgent() { return userAgent; }
+    public void setUserAgent(String userAgent) { this.userAgent = userAgent; }
 }
