@@ -1251,3 +1251,7 @@ ivelSeleccionado, dynamic grade options, and flexible contact validator.
 - **Cambio:** `PortalAnnouncements.inviteOptions()` devuelve cada familia con sus estudiantes (`GROUP_CONCAT`), también en cuentas aún deshabilitadas; `StaffView.inviteFamilies` lo expone y la bandeja muestra «Estudiantes vinculados: …» al elegir familia antes de generar el código.
 - **Verificación:** `mvn test` 70 pruebas, 0 fallos (nueva `inviteOptionsListLinkedStudents`). Build Angular OK, 102 209 bytes gzip. El texto en el navegador no tiene prueba de Selenium.
 - **No hecho:** 480/1280 en navegador real. Exigiría activar la integración de Facebook en la demo y enviar un token a graph.facebook.com desde el CI; se mantiene cubierto por `FacebookAnnouncementsTest` (servidor simulado) y el build.
+
+## Step 22.22: Prueba en navegador de las variantes 480/1280 (5-dic-2026)
+- **Cambio:** `e2e/test_demo.py::test_fotos_de_comunicado_usan_480_en_tarjeta_y_1280_al_ampliar` inserta un comunicado ficticio con `imagen_url=/media/e2e/photo-480.webp` e `imagenes=["…/photo-1280.webp"]` (mismo formato que escribe `FacebookAnnouncements`), reinicia el backend para vaciar la caché y comprueba en Chrome que la tarjeta usa 480 y el modal 1280. Comprueba el atributo `src`, no que el archivo exista ni la conexión real con Facebook.
+- **Verificación:** pendiente del run de CI; no ejecutada en local.

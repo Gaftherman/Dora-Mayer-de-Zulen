@@ -438,6 +438,27 @@ class DemoTest(unittest.TestCase):
         self.assertEqual(tipo.first_selected_option.get_attribute("value"), "REVOCACION")
         self.assertIn("ADMISION", form.find_element(By.CSS_SELECTOR, 'textarea[formControlName="detalle"]').get_attribute("value"))
 
+    def test_fotos_de_comunicado_usan_480_en_tarjeta_y_1280_al_ampliar(self):
+        # Mismo formato que escribe FacebookAnnouncements al aprobar la media (480 miniatura, 1280 ampliación).
+        title = f"Comunicado ficticio {uuid4().hex[:8]}"
+        mysql(f"""
+            INSERT INTO events (titulo, tipo, fecha, resumen, contenido, imagen_url, imagenes, destacado, publicado, anio)
+            VALUES ('{title}', 'COMUNICADO', CURDATE(), 'Resumen ficticio', 'Contenido ficticio',
+                    '/media/e2e/photo-480.webp', JSON_ARRAY('/media/e2e/photo-1280.webp'), 0, 1, YEAR(CURDATE()));
+        """)
+        # La lista pública está en caché (Caffeine); el reinicio la vacía.
+        subprocess.run([*COMPOSE, "restart", "dora-mayer-backend"], cwd=ROOT, check=True, timeout=120)
+        self.wait_for_api()
+        self.navigate("/")
+        card = (By.XPATH, f"//div[@role='button'][@aria-label='Abrir comunicado: {title}']")
+        self.click(card)
+        image = self.wait.until(conditions.presence_of_element_located(
+            (By.XPATH, f"//div[@role='button'][@aria-label='Abrir comunicado: {title}']//img")))
+        self.assertTrue(image.get_attribute("src").endswith("/media/e2e/photo-480.webp"), image.get_attribute("src"))
+        dialog = self.wait.until(conditions.visibility_of_element_located((By.CSS_SELECTOR, '[role="dialog"]')))
+        full = dialog.find_element(By.CSS_SELECTOR, "img")
+        self.assertTrue(full.get_attribute("src").endswith("/media/e2e/photo-1280.webp"), full.get_attribute("src"))
+
     def test_zz_limite_de_envios_responde_429(self):
         # Última prueba (orden alfabético): agota el cubo por IP con peticiones que el honeypot descarta.
         url = os.environ.get("E2E_BACKEND_URL", BASE_URL) + "/api/privacy/arco"
