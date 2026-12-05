@@ -150,7 +150,7 @@ export function atLeastOneContactValidator(): ValidatorFn {
               
               <!-- Encabezado del Formulario -->
               <div class="border-b border-slate-100 pb-4 mb-5">
-                <div class="text-[11px] font-sans text-brand-action font-bold uppercase tracking-wider">
+                <div class="text-xs font-sans text-brand-action font-bold uppercase tracking-wider">
                   Proceso de Admisión {{ currentAdmissionCycle() }}
                 </div>
                 <h2 class="font-serif text-xl sm:text-2xl font-bold text-brand-navy leading-tight mt-1">
@@ -204,7 +204,7 @@ export function atLeastOneContactValidator(): ValidatorFn {
                   <div>
                     <label for="lead-celular" class="block font-sans text-xs font-semibold text-slate-700 mb-1">
                       Celular WhatsApp *
-                      <span class="text-[10px] text-slate-500 font-normal ml-0.5">(o correo)</span>
+                      <span class="text-xs text-slate-500 font-normal ml-0.5">(o correo)</span>
                     </label>
                     <input
                       id="lead-celular"
@@ -219,7 +219,7 @@ export function atLeastOneContactValidator(): ValidatorFn {
                   <div>
                     <label for="lead-correo" class="block font-sans text-xs font-semibold text-slate-700 mb-1">
                       Correo electrónico *
-                      <span class="text-[10px] text-slate-500 font-normal ml-0.5">(o celular)</span>
+                      <span class="text-xs text-slate-500 font-normal ml-0.5">(o celular)</span>
                     </label>
                     <input
                       id="lead-correo"
@@ -234,7 +234,7 @@ export function atLeastOneContactValidator(): ValidatorFn {
 
                 <!-- Aviso contextual si falta contacto -->
                 @if (leadForm.hasError('contactRequired') && (leadForm.get('celular')?.touched || leadForm.get('correo')?.touched)) {
-                  <div class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xs px-2.5 py-1">
+                  <div class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xs px-2.5 py-1">
                     * Ingrese al menos un medio de contacto (número celular o correo) para poder comunicarnos.
                   </div>
                 }
@@ -254,10 +254,10 @@ export function atLeastOneContactValidator(): ValidatorFn {
                 </div>
 
                 <!-- Nivel Educativo y Grado al que Postula (Sincronización Reactiva) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                   <div>
                     <label for="lead-nivel" class="block font-sans text-xs font-semibold text-slate-700 mb-1">
-                      Nivel educativo del estudiante a inscribir *
+                      Nivel educativo *
                     </label>
                     <select
                       id="lead-nivel"
@@ -272,7 +272,7 @@ export function atLeastOneContactValidator(): ValidatorFn {
                   </div>
                   <div>
                     <label for="lead-grado" class="block font-sans text-xs font-semibold text-slate-700 mb-1">
-                      Grado al que postula el estudiante *
+                      Grado al que postula *
                     </label>
                     <select
                       id="lead-grado"
@@ -301,7 +301,7 @@ export function atLeastOneContactValidator(): ValidatorFn {
                 }
 
                 <!-- Consentimiento explícito (Ley 29733): casillas desmarcadas por defecto -->
-                <div class="space-y-2 text-[11px] text-slate-600 font-sans leading-snug">
+                <div class="space-y-2 text-xs text-slate-600 font-sans leading-snug">
                   <label class="flex items-start gap-2 cursor-pointer">
                     <input type="checkbox" formControlName="aceptaPoliticaDatos" class="mt-0.5 shrink-0" />
                     <span>
@@ -322,26 +322,35 @@ export function atLeastOneContactValidator(): ValidatorFn {
                   </div>
                 }
 
+                @if (issues().length) {
+                  <div id="lead-issues" aria-live="polite" class="p-3 bg-red-50 border border-brand-red/40 rounded-sm text-xs sm:text-sm text-slate-800 leading-relaxed">
+                    <div class="font-bold text-brand-red">Para enviar la solicitud falta:</div>
+                    <ul class="list-disc pl-5 mt-1">
+                      @for (item of issues(); track item) { <li>{{ item }}</li> }
+                    </ul>
+                  </div>
+                }
+
                 <!-- Botón de Envío -->
                 <button
                   type="submit"
-                  [disabled]="leadForm.invalid || isSubmitting()"
-                  class="w-full py-3.5 px-4 rounded-sm bg-brand-action hover:bg-mayer-royal-600 disabled:bg-slate-200 disabled:text-slate-700 disabled:cursor-not-allowed text-white text-xs font-sans font-bold uppercase tracking-wider shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer focus:outline-hidden"
+                  [disabled]="isSubmitting()"
+                  class="w-full py-3.5 px-4 rounded-sm bg-brand-action hover:bg-mayer-royal-600 disabled:opacity-70 disabled:cursor-wait text-white text-xs sm:text-sm font-sans font-bold uppercase tracking-wider shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer focus:outline-hidden"
                 >
                   @if (isSubmitting()) {
                     <span class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                     <span>Procesando solicitud...</span>
                   } @else {
-                    <span class="leading-none">Enviar y continuar por WhatsApp</span>
+                    <span class="leading-none">{{ leadForm.get('celular')?.value ? 'Enviar solicitud y continuar por WhatsApp' : 'Enviar solicitud de vacante' }}</span>
                     <app-icon
                       name="whatsapp"
                       size="18"
-                      [className]="(leadForm.invalid ? 'text-slate-400' : 'text-[#25D366]') + ' shrink-0 transition-colors'"
+                      className="text-[#25D366] shrink-0"
                     ></app-icon>
                   }
                 </button>
 
-                <p class="text-[11px] text-slate-500 text-center font-sans">
+                <p class="text-xs text-slate-500 text-center font-sans">
                   Sus datos están protegidos conforme a la Ley N° 29733 de Protección de Datos Personales.
                 </p>
 
@@ -362,6 +371,7 @@ export class HeroComponent implements OnInit {
   isSubmitting = signal<boolean>(false);
   submitSuccess = signal<boolean>(false);
   submitError = signal<string | null>(null);
+  issues = signal<string[]>([]);
   whatsappUrl = signal<string | null>(null);
 
   // Una sola imagen inicial; variantes 480/768/1280/1920 las genera el integrador.
@@ -409,6 +419,10 @@ export class HeroComponent implements OnInit {
   });
 
   ngOnInit() {
+    // El aviso de campos faltantes se actualiza mientras la persona los completa.
+    this.leadForm.valueChanges.subscribe(() => {
+      if (this.issues().length) this.issues.set(this.collectIssues());
+    });
     // Sincronización reactiva continua del formulario
     this.leadForm.get('nivel')?.valueChanges.subscribe(nivel => {
       if (nivel && nivel !== this.nivelSeleccionado()) {
@@ -457,11 +471,45 @@ export class HeroComponent implements OnInit {
     this.scrollToForm();
   }
 
+  private static readonly FIELD_LABELS: Record<string, string> = {
+    apoderadoNombres: 'Sus nombres',
+    apoderadoApellidos: 'Sus apellidos',
+    alumnoNombre: 'Nombres y apellidos del estudiante',
+    nivel: 'El nivel educativo',
+    grado: 'El grado al que postula',
+    aceptaPoliticaDatos: 'Marcar la autorización de tratamiento de datos',
+    aceptaTerminos: 'Marcar la aceptación de los términos del proceso de admisión'
+  };
+
+  /** Lista en lenguaje llano lo que impide enviar; así el botón nunca queda inerte sin explicación. */
+  private collectIssues(): string[] {
+    const found: string[] = [];
+    for (const [name, label] of Object.entries(HeroComponent.FIELD_LABELS)) {
+      if (this.leadForm.get(name)?.invalid) found.push(label);
+    }
+    if (this.leadForm.hasError('contactRequired')) found.push('Un celular o un correo para comunicarnos');
+    if (this.leadForm.get('celular')?.errors?.['pattern']) found.push('Un celular válido (9 dígitos)');
+    if (this.leadForm.get('correo')?.errors?.['email']) found.push('Un correo válido');
+    return found;
+  }
+
+  private focusFirstIssue(): void {
+    const order = ['apoderadoNombres', 'apoderadoApellidos', 'celular', 'correo', 'alumnoNombre', 'nivel', 'grado', 'aceptaPoliticaDatos', 'aceptaTerminos'];
+    const name = order.find(n => this.leadForm.get(n)?.invalid)
+      ?? (this.leadForm.hasError('contactRequired') ? 'celular' : null);
+    const el = name ? document.querySelector<HTMLElement>(`#formulario-admision [formControlName="${name}"]`) : null;
+    el?.scrollIntoView({ behavior: 'auto', block: 'center' });
+    el?.focus({ preventScroll: true });
+  }
+
   onSubmit() {
     if (this.leadForm.invalid) {
       this.leadForm.markAllAsTouched();
+      this.issues.set(this.collectIssues());
+      this.focusFirstIssue();
       return;
     }
+    this.issues.set([]);
 
     this.isSubmitting.set(true);
     this.submitError.set(null);

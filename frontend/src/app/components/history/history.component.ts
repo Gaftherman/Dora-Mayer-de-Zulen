@@ -25,11 +25,11 @@ import { BRAND, brandYearsActive } from '../../config/brand.config';
               Más de {{ yearsActive() }} años forjando el futuro del Rímac
             </h2>
             
-            <p class="font-sans text-sm sm:text-base text-slate-700 leading-relaxed font-normal text-justify hyphens-auto">
+            <p class="font-sans text-sm sm:text-base text-slate-700 leading-relaxed font-normal text-left hyphens-auto">
               La <strong class="text-brand-navy font-semibold">{{ brand.identity.legalName }}</strong> nació en {{ brand.identity.foundedYear }} gracias a la visión educadora y vocación de servicio del recordado educador <strong class="text-brand-navy font-semibold">Paulino Lapa</strong> y su distinguida esposa, la <strong class="text-brand-navy font-semibold">Sra. Yolanda Salinas</strong>.
             </p>
             
-            <p class="font-sans text-sm sm:text-base text-slate-700 leading-relaxed font-normal text-justify hyphens-auto">
+            <p class="font-sans text-sm sm:text-base text-slate-700 leading-relaxed font-normal text-left hyphens-auto">
               Inició sus actividades en el emblemático local de la <strong class="text-slate-900 font-semibold">Calle Monitor Huáscar</strong>, consolidándose como un referente bajopontino de disciplina, valores cívicos y rigor escolar. Con los años, la institución trasladó su sede central a su local propio en <strong class="text-slate-900 font-semibold">Calle Ricardo Bentín 749, Urb. Ventura Rossi, Rímac</strong>, donde generaciones de familias han confiado la formación humana y académica de sus hijos.
             </p>
 
@@ -46,7 +46,7 @@ import { BRAND, brandYearsActive } from '../../config/brand.config';
                 <!-- Medallón Sólido Navy con Brillo Interactivo -->
                 <div class="w-20 min-w-[5rem] h-20 bg-brand-navy border border-white/20 rounded-md shadow-md flex flex-col items-center justify-center shrink-0 group-hover:scale-105 group-hover:ring-2 group-hover:ring-brand-gold/40 transition-all duration-300">
                   <span class="text-3xl font-serif font-black text-brand-gold leading-none">{{ yearsActive() }}</span>
-                  <span class="text-[10px] font-sans font-bold text-white tracking-widest uppercase mt-1">Años</span>
+                  <span class="text-xs font-sans font-bold text-white tracking-widest uppercase mt-1">Años</span>
                 </div>
 
                 <!-- Contenido Editorial de Homenaje -->
@@ -54,7 +54,7 @@ import { BRAND, brandYearsActive } from '../../config/brand.config';
                   
                   <div class="flex items-center space-x-2">
                     <span class="w-1.5 h-1.5 rounded-full bg-brand-gold shrink-0"></span>
-                    <span class="text-[10px] font-sans font-bold uppercase tracking-wider text-slate-500">
+                    <span class="text-xs font-sans font-bold uppercase tracking-wider text-slate-500">
                       Homenaje Vivo a Nuestros Fundadores
                     </span>
                   </div>
@@ -88,14 +88,14 @@ import { BRAND, brandYearsActive } from '../../config/brand.config';
                 <app-icon name="calendar" size="18" className="text-brand-action"></app-icon>
                 <span>Hitos históricos institucionales</span>
               </h3>
-              <span class="font-sans text-[10px] uppercase font-bold text-slate-500 tracking-wider">{{ brand.identity.foundedYear }} — Presente</span>
+              <span class="font-sans text-xs uppercase font-bold text-slate-500 tracking-wider">{{ brand.identity.foundedYear }} — Presente</span>
             </div>
 
             <div class="space-y-6 ml-1">
               
               <div class="relative pl-7 border-l-2 border-brand-navy/25">
                 <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-brand-navy border-2 border-white ring-2 ring-brand-navy/20"></span>
-                <div class="font-sans text-[11px] font-bold text-brand-action uppercase tracking-wider">{{ brand.identity.foundedYear }} · Fundación histórica</div>
+                <div class="font-sans text-xs font-bold text-brand-action uppercase tracking-wider">{{ brand.identity.foundedYear }} · Fundación histórica</div>
                 <div class="font-serif text-sm font-bold text-slate-900 mt-0.5">Apertura en Calle Monitor Huáscar</div>
                 <div class="font-sans text-xs text-slate-600 leading-relaxed mt-1">
                   Fundado por Paulino Lapa y Sra. Yolanda Salinas con la convicción de ofrecer educación accesible, formativa y exigente para la niñez del Rímac.
@@ -104,7 +104,7 @@ import { BRAND, brandYearsActive } from '../../config/brand.config';
 
               <div class="relative pl-7 border-l-2 border-brand-navy/25">
                 <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-brand-gold border-2 border-white ring-2 ring-brand-gold/30"></span>
-                <div class="font-sans text-[11px] font-bold text-brand-navy uppercase tracking-wider">Sede central Ventura Rossi</div>
+                <div class="font-sans text-xs font-bold text-brand-navy uppercase tracking-wider">Sede central Ventura Rossi</div>
                 <div class="font-serif text-sm font-bold text-slate-900 mt-0.5">Calle Ricardo Bentín 749</div>
                 <div class="font-sans text-xs text-slate-600 leading-relaxed mt-1">
                   Consolidación de infraestructura propia con aulas adaptadas por nivel, laboratorios de cómputo y ciencias, biblioteca y patio deportivo.
@@ -113,7 +113,7 @@ import { BRAND, brandYearsActive } from '../../config/brand.config';
 
               <div class="relative pl-7 border-l-2 border-brand-navy/25">
                 <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-brand-action border-2 border-white ring-2 ring-brand-action/30"></span>
-                <div class="font-sans text-[11px] font-bold text-brand-action uppercase tracking-wider">Actualidad · Tradición y cercanía</div>
+                <div class="font-sans text-xs font-bold text-brand-action uppercase tracking-wider">Actualidad · Tradición y cercanía</div>
                 <div class="font-serif text-sm font-bold text-slate-900 mt-0.5">Formación integral con valores</div>
                 <div class="font-sans text-xs text-slate-600 leading-relaxed mt-1">
                   Tareas supervisadas en aula, acompañamiento psicopedagógico continuo y comunicación directa y cercana con cada familia.

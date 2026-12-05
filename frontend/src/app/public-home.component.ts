@@ -9,8 +9,7 @@ import { PrivacyPreferencesComponent } from './privacy-preferences.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-root />
-    @defer (on viewport) { <app-web-chat /> }
-    @placeholder { <div class="min-h-12">Chat con secretaría</div> }
+    @defer (on idle) { <app-web-chat /> }
     <app-privacy-preferences />
   `
 })

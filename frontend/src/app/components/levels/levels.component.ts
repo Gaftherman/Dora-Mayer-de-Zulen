@@ -37,6 +37,29 @@ import { LevelModel } from '../../models/portal.models';
         </div>
 
         <!-- Tres Tarjetas Grandes con Foto Real, Edades y Frase -->
+        @if (!levels().length) {
+          @if (status() === 'loading') {
+            <p role="status" class="text-center text-sm text-slate-600">
+              Cargando los niveles… Si el servidor estaba inactivo puede tardar hasta un minuto.
+            </p>
+          } @else {
+            <p role="alert" class="text-center text-sm text-slate-700">
+              No pudimos traer el detalle de cada nivel. Aquí tienes un resumen.
+              <button type="button" (click)="reload()" class="ml-1 font-bold text-brand-action underline cursor-pointer">Reintentar</button>
+            </p>
+          }
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+            @for (item of basics; track item.nombre) {
+              <div class="bg-white rounded-sm border border-brand-navy/15 shadow-card-soft p-6 space-y-3 motion-reduce:animate-none"
+                [class.animate-pulse]="status() === 'loading'">
+                <span class="inline-block px-2.5 py-0.5 rounded-xs bg-brand-gold text-slate-950 font-sans font-bold text-xs uppercase tracking-wider">{{ item.rango }}</span>
+                <h3 class="font-serif text-xl font-bold text-brand-navy">{{ item.nombre }}</h3>
+                <p class="font-sans text-sm text-slate-600 leading-relaxed">{{ item.resumen }}</p>
+              </div>
+            }
+          </div>
+        }
+
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
           @for (lvl of levels(); track lvl.slug) {
             <div
@@ -58,7 +81,7 @@ import { LevelModel } from '../../models/portal.models';
                 <div class="absolute inset-0 bg-gradient-to-t from-brand-navy/80 via-transparent to-transparent"></div>
                 
                 <div class="absolute bottom-3 left-3 right-3 text-white">
-                  <span class="inline-block px-2.5 py-0.5 rounded-xs bg-brand-gold text-slate-950 font-sans font-bold text-[11px] uppercase tracking-wider mb-1">
+                  <span class="inline-block px-2.5 py-0.5 rounded-xs bg-brand-gold text-slate-950 font-sans font-bold text-xs uppercase tracking-wider mb-1">
                     {{ lvl.rangoEdades }}
                   </span>
                   <h3 class="font-serif text-xl font-bold text-white leading-tight">
@@ -125,7 +148,7 @@ import { LevelModel } from '../../models/portal.models';
               </button>
 
               <div class="absolute bottom-3 left-4 right-4 text-white">
-                <span class="inline-block px-2.5 py-0.5 rounded-xs bg-brand-gold text-slate-950 font-sans font-bold text-[11px] uppercase tracking-wider mb-1">
+                <span class="inline-block px-2.5 py-0.5 rounded-xs bg-brand-gold text-slate-950 font-sans font-bold text-xs uppercase tracking-wider mb-1">
                   {{ level.rangoEdades }}
                 </span>
                 <h3 [id]="'modal-title-' + level.slug" class="font-serif text-2xl sm:text-3xl font-bold text-white leading-tight">
@@ -192,11 +215,29 @@ export class LevelsComponent implements OnInit {
   readonly brand = BRAND;
 
   levels = signal<LevelModel[]>([]);
+  status = signal<'loading' | 'ready' | 'error'>('loading');
+  /** Resumen institucional (AGENTS.md) que se muestra mientras llega el detalle o si el servidor no responde. */
+  readonly basics = [
+    { nombre: 'Inicial', rango: '3, 4 y 5 años', resumen: 'Psicomotricidad, aprestamiento y lectoescritura, creatividad, inglés temprano y departamento de psicología.' },
+    { nombre: 'Primaria', rango: '1° a 6° grado', resumen: 'Currículo nacional, tareas dirigidas en clase, laboratorios de cómputo y ciencias, inglés intensivo y talleres artísticos.' },
+    { nombre: 'Secundaria', rango: '1° a 5° año', resumen: 'Orientación preuniversitaria, simulacros periódicos, laboratorios de Biología, Química y Cómputo, inglés y psicología.' }
+  ];
   selectedLevel = signal<LevelModel | null>(null);
   private lastFocusedElement: HTMLElement | null = null;
 
   ngOnInit() {
-    this.api.getLevels().subscribe(data => this.levels.set(data));
+    this.reload();
+  }
+
+  reload(): void {
+    this.status.set('loading');
+    this.api.fetchLevels().subscribe({
+      next: data => {
+        this.levels.set(data);
+        this.status.set(data.length ? 'ready' : 'error');
+      },
+      error: () => this.status.set('error')
+    });
   }
 
   getModalFotoUrl(level: LevelModel): string {

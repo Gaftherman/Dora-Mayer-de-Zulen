@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
-import { Observable, catchError, finalize, map, of, tap, throwError } from 'rxjs';
+import { Observable, catchError, finalize, map, of, retry, tap, throwError, timer } from 'rxjs';
 import {
   ApiResponse,
   EventModel,
@@ -53,6 +53,7 @@ export class PortalApiService {
     }
 
     return this.http.get<ApiResponse<EventModel[]>>(`${this.baseUrl}/events`, { params }).pipe(
+      retry(PortalApiService.RETRY),
       map(res => (res?.data || []).map(e => this.parseEvent(e)))
     );
   }
@@ -94,20 +95,39 @@ export class PortalApiService {
     );
   }
 
+  /** Reintenta solo fallos de red o del servidor (p. ej. arranque en frío del hosting): 3 veces con espera creciente. */
+  private static readonly RETRY = {
+    count: 3,
+    delay: (error: unknown, attempt: number) => {
+      const status = (error as { status?: number })?.status ?? 0;
+      return status === 0 || status >= 500 ? timer(2500 * attempt) : throwError(() => error);
+    }
+  };
+
+  /** Testimonios aleatorios de exalumnos; propaga el error tras los reintentos. */
+  fetchRandomTestimonials(limit: number = 6): Observable<TestimonialModel[]> {
+    return this.http.get<ApiResponse<TestimonialModel[]>>(`${this.baseUrl}/testimonials/random?limit=${limit}`).pipe(
+      retry(PortalApiService.RETRY),
+      map(res => res?.data || [])
+    );
+  }
+
   /** Testimonios aleatorios de exalumnos. */
   getRandomTestimonials(limit: number = 6): Observable<TestimonialModel[]> {
-    return this.http.get<ApiResponse<TestimonialModel[]>>(`${this.baseUrl}/testimonials/random?limit=${limit}`).pipe(
-      map(res => res?.data || []),
-      catchError(() => of([]))
+    return this.fetchRandomTestimonials(limit).pipe(catchError(() => of([])));
+  }
+
+  /** Niveles educativos desde la base de datos; propaga el error tras los reintentos. */
+  fetchLevels(): Observable<LevelModel[]> {
+    return this.http.get<ApiResponse<any[]>>(`${this.baseUrl}/levels`).pipe(
+      retry(PortalApiService.RETRY),
+      map(res => (res?.data || []).map(item => this.parseLevel(item)))
     );
   }
 
   /** Niveles educativos desde la base de datos. */
   getLevels(): Observable<LevelModel[]> {
-    return this.http.get<ApiResponse<any[]>>(`${this.baseUrl}/levels`).pipe(
-      map(res => (res?.data || []).map(item => this.parseLevel(item))),
-      catchError(() => of([]))
-    );
+    return this.fetchLevels().pipe(catchError(() => of([])));
   }
 
   /**

@@ -23,49 +23,7 @@ import { BRAND } from '../../config/brand.config';
   imports: [CommonModule, OutlineIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <!-- Sección en flujo normal. El modal solo abre por acción manual; la tarjeta no descarga imágenes. -->
-    <section id="comunicado" aria-labelledby="comunicado-titulo" class="bg-white border-b border-brand-navy/10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 min-h-[8.5rem]">
-        <h2 id="comunicado-titulo" class="text-[11px] font-sans font-bold uppercase tracking-wider text-brand-sky mb-2">
-          Último comunicado oficial
-        </h2>
-
-        @if (loading()) {
-          <!-- Skeleton con la misma altura que la tarjeta final -->
-          <div class="h-24 rounded-sm motion-reduce:animate-none" [class.bg-slate-100]="skeletonVisible()" [class.animate-pulse]="skeletonVisible()" aria-hidden="true"></div>
-          <span class="sr-only" role="status">Cargando comunicado…</span>
-        } @else if (loadError()) {
-          <div role="alert" class="h-24 flex flex-wrap items-center gap-3 p-4 rounded-sm border border-slate-300 bg-slate-50 text-sm text-slate-700">
-            <span>No pudimos cargar el último comunicado.</span>
-            <button type="button" (click)="load()" class="px-3 py-1.5 rounded-sm bg-brand-navy text-white text-xs font-bold cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-gold">
-              Reintentar
-            </button>
-            <a [href]="brand.contact.facebookUrl" target="_blank" rel="noopener noreferrer" class="underline text-brand-navy text-xs font-semibold">
-              Ver en Facebook
-            </a>
-          </div>
-        } @else if (announcement()) {
-          <div class="min-h-24 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-sm border border-brand-navy/15 bg-brand-fog">
-            <div class="min-w-0">
-              <div class="text-xs text-slate-500">{{ formatDate(announcement()!.fecha) }}</div>
-              <div class="font-serif font-bold text-brand-navy truncate">{{ announcement()!.titulo }}</div>
-              <p class="text-xs text-slate-600 line-clamp-2">{{ announcement()!.resumen }}</p>
-            </div>
-            <button
-              type="button"
-              (click)="openModal()"
-              class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-sm bg-brand-navy hover:bg-mayer-royal-600 text-white text-xs font-bold uppercase tracking-wider cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-gold"
-            >
-              <app-icon name="facebook" [size]="16" className="text-brand-gold"></app-icon>
-              <span>Leer comunicado</span>
-            </button>
-          </div>
-        } @else {
-          <p class="text-sm text-slate-600">No hay comunicados publicados por el momento.</p>
-        }
-      </div>
-    </section>
-
+    <!-- Ventana emergente: se abre sola al entrar (una vez por sesión) con el último comunicado. -->
     @if (isOpen() && announcement()) {
       <!-- Fondo sólido semitransparente (sin blur) -->
       <div
@@ -79,7 +37,7 @@ import { BRAND } from '../../config/brand.config';
         <div
           #modalContainer
           tabindex="-1"
-          class="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border-4 border-brand-navy ring-4 ring-brand-gold/40 overflow-hidden flex flex-col max-h-[92vh] focus:outline-none transition-transform animate-scale-up"
+          class="relative w-full max-w-2xl bg-white rounded-md shadow-2xl border border-brand-navy/30 overflow-hidden flex flex-col max-h-[92vh] focus:outline-none transition-transform animate-scale-up"
           (click)="$event.stopPropagation()"
         >
           <!-- Barra superior dorada institucional -->
@@ -93,10 +51,12 @@ import { BRAND } from '../../config/brand.config';
                   <span class="w-2 h-2 rounded-full bg-[#E5A500] shrink-0"></span>
                   <span>Último Comunicado Oficial</span>
                 </span>
-                <span class="inline-flex items-center gap-1 text-xs text-brand-action font-semibold bg-white px-2.5 py-0.5 rounded-full border border-blue-200 shrink-0">
-                  <app-icon name="facebook" [size]="14" className="text-brand-action"></app-icon>
-                  <span>Facebook Oficial</span>
-                </span>
+                @if (announcement()!.facebookPermalink) {
+                  <span class="inline-flex items-center gap-1 text-xs text-brand-action font-semibold bg-white px-2.5 py-0.5 rounded-full border border-blue-200 shrink-0">
+                    <app-icon name="facebook" [size]="14" className="text-brand-action"></app-icon>
+                    <span>Facebook Oficial</span>
+                  </span>
+                }
               </div>
               <div class="flex items-center gap-1.5 text-xs text-gray-500 font-medium">
                 <app-icon name="calendar" [size]="14" className="text-gray-400"></app-icon>
@@ -148,7 +108,7 @@ import { BRAND } from '../../config/brand.config';
                   />
 
                   <!-- Indicador de zoom al pasar el cursor -->
-                  <div class="absolute top-2.5 right-2.5 z-10 px-2.5 py-1 bg-black/70 hover:bg-black/85 text-white rounded-full text-[11px] font-sans font-medium flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div class="absolute top-2.5 right-2.5 z-10 px-2.5 py-1 bg-black/70 hover:bg-black/85 text-white rounded-full text-xs font-sans font-medium flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                     <app-icon name="sparkles" [size]="12" className="text-brand-gold"></app-icon>
                     <span>Clic para ampliar</span>
                   </div>
@@ -241,7 +201,7 @@ import { BRAND } from '../../config/brand.config';
               <!-- Cabecera del Lightbox con Cápsula Protectora de Alto Contraste -->
               <div class="w-full flex items-center justify-between pb-3">
                 <div class="flex items-center gap-2.5 max-w-[85%] bg-slate-950/90 px-4 py-2 rounded-xl border border-white/15 shadow-2xl">
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-gold text-slate-950 text-[10px] font-bold uppercase tracking-wider shrink-0 shadow-xs">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-gold text-slate-950 text-xs font-bold uppercase tracking-wider shrink-0 shadow-xs">
                     <app-icon name="sparkles" [size]="10"></app-icon>
                     Foto Oficial
                   </span>
@@ -375,8 +335,6 @@ export class LatestAnnouncementModalComponent implements OnInit, OnDestroy {
   private previousActiveElement: HTMLElement | null = null;
 
   loading = signal<boolean>(true);
-  /** El esqueleto se pinta tras 200 ms de espera (y siempre en el HTML prerenderizado) para evitar parpadeos. */
-  skeletonVisible = signal<boolean>(!isPlatformBrowser(this.platformId));
   loadError = signal<boolean>(false);
 
   ngOnInit(): void {
@@ -389,18 +347,33 @@ export class LatestAnnouncementModalComponent implements OnInit, OnDestroy {
   load(): void {
     this.loading.set(true);
     this.loadError.set(false);
-    setTimeout(() => { if (this.loading()) this.skeletonVisible.set(true); }, 200);
     this.api.fetchLatestAnnouncement().subscribe({
       next: (event) => {
         this.announcement.set(event);
         this.activeImageIndex.set(0);
         this.loading.set(false);
+        if (event && this.shouldAutoOpen()) this.openModal();
       },
       error: () => {
         this.loadError.set(true);
         this.loading.set(false);
       }
     });
+  }
+
+  private static readonly SEEN_KEY = 'school.announcement.seen';
+
+  /** Una vez por sesión, sin tapar otro diálogo ni el Libro de Reclamaciones que se abre por enlace. */
+  private shouldAutoOpen(): boolean {
+    if (!isPlatformBrowser(this.platformId) || location.hash === '#libro-reclamaciones') return false;
+    if (document.querySelector('[role="dialog"]')) return false;
+    try {
+      if (sessionStorage.getItem(LatestAnnouncementModalComponent.SEEN_KEY)) return false;
+      sessionStorage.setItem(LatestAnnouncementModalComponent.SEEN_KEY, '1');
+    } catch {
+      // Sin sessionStorage (modo privado estricto): se muestra igualmente una vez por carga.
+    }
+    return true;
   }
 
   ngOnDestroy(): void {

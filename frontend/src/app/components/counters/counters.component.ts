@@ -23,7 +23,7 @@ import { BRAND, brandYearsActive } from '../../config/brand.config';
             <div class="flex items-center space-x-5 p-3.5 rounded-md hover:bg-[#F4F6FB] border border-transparent hover:border-brand-navy/10 transition-all duration-300 group">
               <div class="w-20 min-w-[5rem] h-18 sm:h-20 bg-brand-navy border border-white/20 rounded-md shadow-md flex flex-col items-center justify-center shrink-0 group-hover:scale-105 group-hover:shadow-lg transition-transform duration-300">
                 <span class="font-serif font-black text-2xl sm:text-3xl text-brand-gold leading-none">{{ yearsActive() }}</span>
-                <span class="text-[10px] font-sans font-bold text-white tracking-widest uppercase mt-1">Años</span>
+                <span class="text-xs font-sans font-bold text-white tracking-widest uppercase mt-1">Años</span>
               </div>
               <div class="min-w-0 flex-1">
                 <div class="font-serif font-bold text-base sm:text-lg text-brand-navy group-hover:text-brand-action transition-colors">
@@ -39,7 +39,7 @@ import { BRAND, brandYearsActive } from '../../config/brand.config';
             <div class="flex items-center space-x-5 p-3.5 rounded-md hover:bg-[#F4F6FB] border border-transparent hover:border-brand-navy/10 transition-all duration-300 group">
               <div class="w-20 min-w-[5rem] h-18 sm:h-20 bg-brand-navy border border-white/20 rounded-md shadow-md flex flex-col items-center justify-center shrink-0 group-hover:scale-105 group-hover:shadow-lg transition-transform duration-300">
                 <span class="font-serif font-black text-2xl sm:text-3xl text-brand-gold leading-none">3</span>
-                <span class="text-[10px] font-sans font-bold text-white tracking-widest uppercase mt-1">Niveles</span>
+                <span class="text-xs font-sans font-bold text-white tracking-widest uppercase mt-1">Niveles</span>
               </div>
               <div class="min-w-0 flex-1">
                 <div class="font-serif font-bold text-base sm:text-lg text-brand-navy group-hover:text-brand-action transition-colors">
@@ -55,7 +55,7 @@ import { BRAND, brandYearsActive } from '../../config/brand.config';
             <div class="flex items-center space-x-5 p-3.5 rounded-md hover:bg-[#F4F6FB] border border-transparent hover:border-brand-navy/10 transition-all duration-300 group">
               <div class="w-20 min-w-[5rem] h-18 sm:h-20 bg-brand-navy border border-white/20 rounded-md shadow-md flex flex-col items-center justify-center shrink-0 group-hover:scale-105 group-hover:shadow-lg transition-transform duration-300">
                 <span class="font-serif font-black text-xl sm:text-2xl text-brand-gold leading-none tracking-tight">100%</span>
-                <span class="text-[10px] font-sans font-bold text-white tracking-widest uppercase mt-1">En Aula</span>
+                <span class="text-xs font-sans font-bold text-white tracking-widest uppercase mt-1">En Aula</span>
               </div>
               <div class="min-w-0 flex-1">
                 <div class="font-serif font-bold text-base sm:text-lg text-brand-navy group-hover:text-brand-action transition-colors">
@@ -96,7 +96,7 @@ import { BRAND, brandYearsActive } from '../../config/brand.config';
                 class="w-full h-full object-cover object-[center_35%] hover:scale-105 transition-transform duration-500"
                 loading="lazy"
               />
-              <div class="absolute bottom-2 left-2 bg-brand-navy text-white text-[11px] font-sans font-bold uppercase px-2.5 py-0.5 rounded-xs border border-white/20">
+              <div class="absolute bottom-2 left-2 bg-brand-navy text-white text-xs font-sans font-bold uppercase px-2.5 py-0.5 rounded-xs border border-white/20">
                 Pilar 01 · Estudio
               </div>
             </div>
@@ -125,7 +125,7 @@ import { BRAND, brandYearsActive } from '../../config/brand.config';
                 class="w-full h-full object-cover object-[center_15%] hover:scale-105 transition-transform duration-500"
                 loading="lazy"
               />
-              <div class="absolute bottom-2 left-2 bg-brand-navy text-white text-[11px] font-sans font-bold uppercase px-2.5 py-0.5 rounded-xs border border-white/20">
+              <div class="absolute bottom-2 left-2 bg-brand-navy text-white text-xs font-sans font-bold uppercase px-2.5 py-0.5 rounded-xs border border-white/20">
                 Pilar 02 · Trabajo
               </div>
             </div>
@@ -154,7 +154,7 @@ import { BRAND, brandYearsActive } from '../../config/brand.config';
                 class="w-full h-full object-cover object-top hover:scale-105 transition-transform duration-500"
                 loading="lazy"
               />
-              <div class="absolute bottom-2 left-2 bg-brand-navy text-white text-[11px] font-sans font-bold uppercase px-2.5 py-0.5 rounded-xs border border-white/20">
+              <div class="absolute bottom-2 left-2 bg-brand-navy text-white text-xs font-sans font-bold uppercase px-2.5 py-0.5 rounded-xs border border-white/20">
                 Pilar 03 · Amistad
               </div>
             </div>

@@ -4,12 +4,18 @@
 const brandVar = (name) => `rgb(var(--brand-${name}-rgb) / <alpha-value>)`;
 
 /** @type {import('tailwindcss').Config} */
+const plugin = require('tailwindcss/plugin');
+
 module.exports = {
   content: [
     "./src/**/*.{html,ts}"
   ],
   theme: {
+    // 'xs' (400 px) lo usa el código; se declara completo para conservar el orden de las media queries.
+    screens: { xs: '400px', sm: '640px', md: '768px', lg: '1024px', xl: '1280px', '2xl': '1536px' },
     extend: {
+      spacing: { 18: '4.5rem' },
+      borderRadius: { xs: '0.125rem' },
       colors: {
         brand: {
           navy: brandVar('navy'),     // #0F296B
@@ -75,6 +81,7 @@ module.exports = {
         heading: ['Merriweather', 'Georgia', 'serif']
       },
       boxShadow: {
+        'xs': '0 1px 2px 0 rgb(0 0 0 / 0.05)',
         'card-soft': '0 4px 16px -2px rgb(var(--brand-navy-rgb) / 0.06)',
         'elevated': '0 12px 28px -6px rgb(var(--brand-navy-rgb) / 0.12)',
         'mayer-soft': '0 8px 24px -4px rgb(var(--brand-navy-rgb) / 0.08)',
@@ -84,5 +91,10 @@ module.exports = {
       }
     }
   },
-  plugins: []
+  plugins: [
+    // Equivalente a outline-hidden de Tailwind 4: oculta el contorno nativo pero lo conserva en modo de alto contraste.
+    plugin(({ addUtilities }) => addUtilities({
+      '.outline-hidden': { outline: '2px solid transparent', 'outline-offset': '2px' }
+    }))
+  ]
 };

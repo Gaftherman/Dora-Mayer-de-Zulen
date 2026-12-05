@@ -22,7 +22,7 @@ import { BRAND } from '../../config/brand.config';
   imports: [CommonModule, OutlineIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section id="eventos" class="py-20 bg-[#F4F6FB] border-b border-brand-navy/15 select-none">
+    <section id="eventos" class="py-20 bg-[#F4F6FB] border-b border-brand-navy/15">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
         <!-- Header de Sección -->
@@ -152,6 +152,15 @@ import { BRAND } from '../../config/brand.config';
         >
 
           <!-- ======================= VISTA CARRUSEL / CARDS ======================= -->
+          @if (viewMode() === 'grid' && filteredEvents().length === 0) {
+            <div class="p-8 text-center bg-white border border-slate-300 rounded-lg">
+              <p class="font-serif text-lg text-slate-800">No hay publicaciones para este filtro.</p>
+              <button type="button" (click)="resetFilters()"
+                class="mt-4 px-4 py-2 rounded-sm bg-brand-action text-white text-xs sm:text-sm font-bold uppercase cursor-pointer">
+                Ver todas las publicaciones
+              </button>
+            </div>
+          }
           @if (viewMode() === 'grid') {
             <div
               class="relative px-2 sm:px-8 animate-fade-in"
@@ -212,18 +221,18 @@ import { BRAND } from '../../config/brand.config';
                               loading="lazy"
                               decoding="async"
                             />
-                            <div class="absolute top-2 left-2 z-20 bg-brand-navy text-white font-sans text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-xs border border-white/20">
+                            <div class="absolute top-2 left-2 z-20 bg-brand-navy text-white font-sans text-xs font-bold uppercase px-2.5 py-0.5 rounded-xs border border-white/20">
                               {{ formatFecha(evento.fecha) }}
                             </div>
                             @if (evento.destacado) {
-                              <div class="absolute top-2 right-2 z-20 bg-brand-gold text-slate-950 font-sans text-[10px] font-bold uppercase px-2 py-0.5 rounded-xs shadow-xs flex items-center space-x-1">
+                              <div class="absolute top-2 right-2 z-20 bg-brand-gold text-slate-950 font-sans text-xs font-bold uppercase px-2 py-0.5 rounded-xs shadow-xs flex items-center space-x-1">
                                 <app-icon name="sparkles" size="12"></app-icon>
                                 <span>Destacado</span>
                               </div>
                             }
                             <!-- Indicador de Galería si tiene más de 1 imagen -->
                             @if (getEventImages(evento).length > 1) {
-                              <div class="absolute bottom-2 right-2 z-20 flex items-center gap-1 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                              <div class="absolute bottom-2 right-2 z-20 flex items-center gap-1 bg-black/60 text-white text-xs font-bold px-2 py-0.5 rounded-full">
                                 <app-icon name="sparkles" [size]="10"></app-icon>
                                 <span>{{ getEventImages(evento).length }} fotos</span>
                               </div>
@@ -236,7 +245,7 @@ import { BRAND } from '../../config/brand.config';
                               <div class="flex items-center justify-between gap-2">
                                 <span
                                   [class]="getBadgeClass(evento.tipo)"
-                                  class="inline-block px-2.5 py-0.5 text-[10px] font-sans font-bold uppercase tracking-wider rounded-xs"
+                                  class="inline-block px-2.5 py-0.5 text-xs font-sans font-bold uppercase tracking-wider rounded-xs"
                                 >
                                   {{ evento.tipo }}
                                 </span>
@@ -246,7 +255,7 @@ import { BRAND } from '../../config/brand.config';
                                     (click)="$event.stopPropagation()"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="inline-flex items-center gap-1 text-[10px] text-brand-action font-semibold bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded border border-blue-100 transition-colors"
+                                    class="inline-flex items-center gap-1 text-xs text-brand-action font-semibold bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded border border-blue-100 transition-colors"
                                     title="Ver en Facebook"
                                   >
                                     <app-icon name="facebook" [size]="12"></app-icon>
@@ -254,7 +263,7 @@ import { BRAND } from '../../config/brand.config';
                                   </a>
                                 }
                                 @if (evento.syncedAt) {
-                                  <span class="text-[10px] text-slate-600">Sincronizado {{ evento.syncedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                                  <span class="text-xs text-slate-600">Sincronizado {{ evento.syncedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
                                 }
                               </div>
 
@@ -268,7 +277,7 @@ import { BRAND } from '../../config/brand.config';
                             </div>
 
                             <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                              <span class="font-sans text-[10px] text-slate-500 uppercase font-semibold tracking-wider">
+                              <span class="font-sans text-xs text-slate-500 uppercase font-semibold tracking-wider">
                                 Año {{ eventYear(evento) }}
                               </span>
                               <span
@@ -336,7 +345,7 @@ import { BRAND } from '../../config/brand.config';
                     <div class="w-16 h-16 rounded-lg bg-brand-navy group-hover:bg-brand-action text-white flex flex-col items-center justify-center text-center shadow-xs transition-colors">
                       <span class="text-xs uppercase tracking-wider font-semibold opacity-80">{{ getMonthFromDate(evento.fecha) }}</span>
                       <span class="font-serif text-xl font-bold leading-none">{{ getDayFromDate(evento.fecha) }}</span>
-                      <span class="text-[10px] font-bold text-brand-gold mt-0.5">{{ eventYear(evento) }}</span>
+                      <span class="text-xs font-bold text-brand-gold mt-0.5">{{ eventYear(evento) }}</span>
                     </div>
 
                     @if (getEventImages(evento)[0]) {
@@ -363,12 +372,12 @@ import { BRAND } from '../../config/brand.config';
                     <div class="flex items-center gap-2 flex-wrap">
                       <span
                         [class]="getBadgeClass(evento.tipo)"
-                        class="inline-block px-2 py-0.5 text-[10px] font-sans font-bold uppercase tracking-wider rounded-xs"
+                        class="inline-block px-2 py-0.5 text-xs font-sans font-bold uppercase tracking-wider rounded-xs"
                       >
                         {{ evento.tipo }}
                       </span>
                       @if (evento.destacado) {
-                        <span class="inline-flex items-center gap-1 bg-brand-gold/30 text-slate-900 border border-brand-gold/60 px-2 py-0.5 text-[10px] font-bold rounded-xs">
+                        <span class="inline-flex items-center gap-1 bg-brand-gold/30 text-slate-900 border border-brand-gold/60 px-2 py-0.5 text-xs font-bold rounded-xs">
                           <app-icon name="sparkles" [size]="10"></app-icon>
                           <span>Destacado</span>
                         </span>
@@ -379,14 +388,14 @@ import { BRAND } from '../../config/brand.config';
                           (click)="$event.stopPropagation()"
                           target="_blank"
                           rel="noopener noreferrer"
-                          class="inline-flex items-center gap-1 text-[10px] text-brand-action font-semibold bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded border border-blue-100 transition-colors"
+                          class="inline-flex items-center gap-1 text-xs text-brand-action font-semibold bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded border border-blue-100 transition-colors"
                         >
                           <app-icon name="facebook" [size]="12"></app-icon>
                           <span>Facebook Oficial</span>
                         </a>
                       }
                       @if (getEventImages(evento).length > 1) {
-                        <span class="text-[10px] text-slate-500 font-medium">
+                        <span class="text-xs text-slate-500 font-medium">
                           ({{ getEventImages(evento).length }} fotos)
                         </span>
                       }
@@ -462,7 +471,7 @@ import { BRAND } from '../../config/brand.config';
                 <div class="flex items-center space-x-2 flex-wrap">
                   <span
                     [class]="getBadgeClass(modalItem.tipo)"
-                    class="inline-block px-2.5 py-0.5 text-[10px] font-sans font-bold uppercase tracking-wider rounded-xs"
+                    class="inline-block px-2.5 py-0.5 text-xs font-sans font-bold uppercase tracking-wider rounded-xs"
                   >
                     {{ modalItem.tipo }}
                   </span>
@@ -471,7 +480,7 @@ import { BRAND } from '../../config/brand.config';
                     {{ formatFullDate(modalItem.fecha) }}
                   </span>
                   @if (modalItem.facebookPermalink) {
-                    <span class="inline-flex items-center gap-1 text-[10px] text-brand-action font-semibold bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                    <span class="inline-flex items-center gap-1 text-xs text-brand-action font-semibold bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                       <app-icon name="facebook" [size]="12"></app-icon>
                       Facebook Oficial
                     </span>
@@ -520,7 +529,7 @@ import { BRAND } from '../../config/brand.config';
                   />
 
                   <!-- Badge flotante de indicación de zoom -->
-                  <div class="absolute top-2.5 right-2.5 z-10 px-2.5 py-1 bg-black/60 hover:bg-black/80 text-white rounded-full text-[11px] font-sans font-medium flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div class="absolute top-2.5 right-2.5 z-10 px-2.5 py-1 bg-black/60 hover:bg-black/80 text-white rounded-full text-xs font-sans font-medium flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                     <app-icon name="sparkles" [size]="12" className="text-brand-gold"></app-icon>
                     <span>Clic para ampliar</span>
                   </div>
@@ -623,7 +632,7 @@ import { BRAND } from '../../config/brand.config';
             <!-- Cabecera del Lightbox con Cápsula Protectora de Alto Contraste -->
             <div class="w-full flex items-center justify-between pb-3">
               <div class="flex items-center gap-2.5 max-w-[85%] bg-slate-950/85 px-4 py-2 rounded-xl border border-white/15 shadow-2xl">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-gold text-slate-950 text-[10px] font-bold uppercase tracking-wider shrink-0 shadow-xs">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-gold text-slate-950 text-xs font-bold uppercase tracking-wider shrink-0 shadow-xs">
                   <app-icon name="sparkles" [size]="10"></app-icon>
                   Foto Oficial
                 </span>

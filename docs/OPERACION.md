@@ -48,3 +48,6 @@ SCHOOL_BOT_ENABLED activa el trabajador de respuestas de conocimiento institucio
 ## Publicación
 
 La propiedad de recursos externos, Figma, GitHub Actions remoto, pruebas de Meta y cambios DNS requieren cuentas institucionales. Aprobar textos con responsable legal, evidencia de autorización, retención y medidas de recuperación antes de publicar. Registrar cada resultado en AUDIT_LOG.md.
+
+## Plan gratuito de Render: arranque en frío
+El backend se duerme tras unos 15 minutos sin tráfico y el primer acceso tarda alrededor de un minuto. El portal reintenta con espera y muestra «puede tardar hasta un minuto». Para una demo, abrir `/api/health` un par de minutos antes; para producción, un monitor externo que consulte `/api/health` cada 10 minutos o un plan de pago.

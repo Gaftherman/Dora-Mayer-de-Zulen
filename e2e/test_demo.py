@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 from selenium import webdriver
-from selenium.common.exceptions import ElementClickInterceptedException
+from selenium.common.exceptions import ElementClickInterceptedException, TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as conditions
 from selenium.webdriver.support.ui import Select, WebDriverWait
@@ -121,6 +121,33 @@ class DemoTest(unittest.TestCase):
             # Las rutas privadas y /privacidad/arco no se prerenderizan: basta el componente de la ruta.
             selector = "school-shell > :not(router-outlet)"
         self.wait.until(conditions.presence_of_element_located((By.CSS_SELECTOR, selector)))
+        if path == "/":
+            self.dismiss_announcement()
+
+    ANNOUNCEMENT = (By.CSS_SELECTOR, '[role="dialog"][aria-labelledby="modal-announcement-title"]')
+
+    def dismiss_announcement(self, timeout=10):
+        """El último comunicado se abre solo (una vez por sesión) y taparía los clics de cada prueba."""
+        try:
+            WebDriverWait(self.browser, timeout).until(conditions.visibility_of_element_located(self.ANNOUNCEMENT))
+        except TimeoutException:
+            return
+        self.browser.find_element(By.CSS_SELECTOR, 'button[aria-label="Cerrar comunicado"]').click()
+        WebDriverWait(self.browser, 5).until(conditions.invisibility_of_element_located(self.ANNOUNCEMENT))
+
+    def present(self, selector):
+        """Elemento de una sección diferida: desplaza hasta que exista."""
+        def found(driver):
+            elements = driver.find_elements(*selector)
+            if elements:
+                return elements[0]
+            driver.execute_script("window.scrollTo(0,document.body.scrollHeight)")
+            return False
+        return self.wait.until(found)
+
+    def open_chat(self):
+        self.click((By.ID, "web-chat-toggle"))
+        self.click((By.ID, "web-chat-open"))
 
     def wait_for_api(self, timeout=120):
         deadline = time.monotonic() + timeout
@@ -167,7 +194,11 @@ class DemoTest(unittest.TestCase):
         self.wait.until(lambda _: len(grado.options) > 1)
         grado.select_by_index(1)
         submit = form.find_element(By.CSS_SELECTOR, 'button[type="submit"]')
-        self.assertFalse(submit.is_enabled())
+        self.assertTrue(submit.is_enabled(), "el botón no debe quedar inerte sin explicación")
+        submit.click()
+        issues = self.wait.until(conditions.visibility_of_element_located((By.ID, "lead-issues")))
+        self.assertIn("autorización", issues.text)
+        self.assertEqual(mysql(f"SELECT COUNT(*) FROM leads WHERE correo = '{email}';"), "0")
         self.accept(form, "aceptaPoliticaDatos", "aceptaTerminos")
         self.wait.until(lambda _: submit.is_enabled())
 
@@ -313,8 +344,7 @@ class DemoTest(unittest.TestCase):
         token = uuid4().hex[:12]
         message = f"Consulta ficticia de prueba {token}"
         reply = f"Respuesta de secretaría de prueba {token}"
-        self.browser.execute_script("window.scrollTo(0,document.body.scrollHeight)")
-        self.click((By.ID, "web-chat-toggle"))
+        self.open_chat()
         self.wait.until(conditions.visibility_of_element_located(
             (By.ID, "web-chat-message")
         )).send_keys(message)
@@ -351,8 +381,7 @@ class DemoTest(unittest.TestCase):
         """), "INBOUND\tRECEIVED\nOUTBOUND\tSENT")
 
         self.navigate("/")
-        self.browser.execute_script("window.scrollTo(0,document.body.scrollHeight)")
-        self.click((By.ID, "web-chat-toggle"))
+        self.open_chat()
         self.wait.until(conditions.text_to_be_present_in_element((By.ID, "web-chat-panel"), reply))
 
     def assert_family_view(self, own_amount, other_amount):
@@ -468,6 +497,54 @@ class DemoTest(unittest.TestCase):
         self.click(card)
         self.wait.until(conditions.visibility_of_element_located((By.CSS_SELECTOR, '[role="dialog"]')))
         self.wait.until(lambda _: requested("/media/e2e/photo-1280.webp"))
+
+    def test_comunicado_se_abre_solo_una_vez_por_sesion(self):
+        self.browser.execute_script("sessionStorage.clear()")
+        self.browser.get(f"{BASE_URL}/")
+        dialog = self.wait.until(conditions.visibility_of_element_located(self.ANNOUNCEMENT))
+        self.assertTrue(dialog.text.strip())
+        self.dismiss_announcement()
+        self.browser.refresh()
+        time.sleep(3)
+        self.assertFalse(self.browser.find_elements(*self.ANNOUNCEMENT))
+
+    def test_cabecera_no_recorta_el_nombre_en_movil(self):
+        self.browser.set_window_size(360, 900)
+        self.navigate("/")
+        clipped = self.browser.execute_script("""
+            return [...document.querySelectorAll('header a')].flatMap(a => [...a.querySelectorAll('div')])
+              .filter(e => /Dora Mayer|Estudio, Trabajo/.test(e.textContent) && e.children.length === 0)
+              .map(e => e.scrollWidth > e.clientWidth + 1 || getComputedStyle(e).textOverflow === 'ellipsis');
+        """)
+        self.assertEqual(len(clipped), 2)
+        self.assertFalse(any(clipped))
+
+    def test_nivel_y_grado_quedan_alineados(self):
+        tops = self.browser.execute_script("""
+            return ['lead-nivel', 'lead-grado'].map(id => document.getElementById(id).getBoundingClientRect().top);
+        """)
+        self.assertLess(abs(tops[0] - tops[1]), 2)
+
+    def test_mapa_visible_sin_pulsar_nada(self):
+        frame = self.present((By.CSS_SELECTOR, 'iframe[title^="Mapa de ubicación"]'))
+        self.assertIn("maps", frame.get_attribute("src"))
+        self.assertFalse([b for b in self.browser.find_elements(By.TAG_NAME, "button") if "Cargar mapa" in b.text])
+
+    def test_testimonios_permiten_seleccionar_el_texto(self):
+        quote = self.present((By.CSS_SELECTOR, "#testimonios p.italic"))
+        self.assertNotEqual(self.browser.execute_script("return getComputedStyle(arguments[0]).userSelect", quote), "none")
+
+    def test_lanzador_ofrece_whatsapp_y_chat_en_linea(self):
+        self.click((By.ID, "web-chat-toggle"))
+        link = self.wait.until(conditions.visibility_of_element_located(
+            (By.CSS_SELECTOR, '#web-chat-menu a[href^="https://wa.me/"]')))
+        self.assertIn("WhatsApp", link.text)
+        self.assertTrue(self.browser.find_element(By.ID, "web-chat-open").is_displayed())
+
+    def test_enlace_de_cabecera_baja_a_la_seccion(self):
+        self.click((By.CSS_SELECTOR, 'header nav a[href="#contacto"]'))
+        self.wait.until(lambda d: d.execute_script(
+            "const t=document.getElementById('contacto').getBoundingClientRect().top;return t>=0&&t<220"))
 
     def test_zz_limite_de_envios_responde_429(self):
         # Última prueba (orden alfabético): agota el cubo por IP con peticiones que el honeypot descarta.

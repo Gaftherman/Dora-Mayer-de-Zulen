@@ -248,7 +248,7 @@ function setAt(obj: BrandConfig, path: string, value: unknown): BrandConfig {
                         }
                       }
                       @if (field.hint) {
-                        <p class="text-[11px] text-slate-500 mt-0.5">{{ field.hint }}</p>
+                        <p class="text-xs text-slate-500 mt-0.5">{{ field.hint }}</p>
                       }
                     </div>
                   }
@@ -285,7 +285,7 @@ function setAt(obj: BrandConfig, path: string, value: unknown): BrandConfig {
                 <input type="text" id="f-ga" [value]="config().analytics.gaMeasurementId" placeholder="G-XXXXXXXXXX"
                        (input)="setText('analytics.gaMeasurementId', $any($event.target).value)"
                        class="w-56 text-sm px-3 py-2 border border-slate-300 rounded-sm font-mono" />
-                <p class="text-[11px] text-slate-500">GA4 solo se carga con consentimiento del visitante (opt-in).</p>
+                <p class="text-xs text-slate-500">GA4 solo se carga con consentimiento del visitante (opt-in).</p>
               </fieldset>
 
               <div class="bg-white border border-[#0F296B]/15 rounded-sm p-4 space-y-3">
@@ -307,7 +307,7 @@ function setAt(obj: BrandConfig, path: string, value: unknown): BrandConfig {
                     Descartar cambios locales
                   </button>
                 </div>
-                <p class="text-[11px] text-slate-500">
+                <p class="text-xs text-slate-500">
                   Publicar crea una versión inmutable y actualiza al instante el endpoint público. El sitio estático en
                   producción cambia cuando el CI reconstruye Pages con SCHOOL_BRAND_URL.
                 </p>
@@ -330,7 +330,7 @@ function setAt(obj: BrandConfig, path: string, value: unknown): BrandConfig {
               </div>
 
               <div class="border border-[#0F296B]/20 rounded-sm overflow-hidden bg-white" aria-label="Vista previa del sitio">
-                <div class="px-4 py-2 text-[11px] text-white flex flex-wrap justify-between gap-2" [style.background]="preview().palette.navy">
+                <div class="px-4 py-2 text-xs text-white flex flex-wrap justify-between gap-2" [style.background]="preview().palette.navy">
                   <span>{{ preview().contact.phoneDisplay }} · WhatsApp {{ preview().contact.whatsappDisplay }}</span>
                   <span [style.color]="preview().palette.gold" class="font-bold">{{ previewBadge() }}</span>
                 </div>
@@ -342,7 +342,7 @@ function setAt(obj: BrandConfig, path: string, value: unknown): BrandConfig {
                   </div>
                 </div>
                 <div class="px-4 py-8 space-y-3 text-white" [style.background]="preview().palette.navy">
-                  <div class="text-[11px] font-bold uppercase" [style.color]="preview().palette.gold">{{ preview().hero.badge }}</div>
+                  <div class="text-xs font-bold uppercase" [style.color]="preview().palette.gold">{{ preview().hero.badge }}</div>
                   <div class="font-serif text-2xl font-bold leading-snug">{{ preview().hero.title }}</div>
                   <p class="text-sm opacity-90">{{ preview().hero.subtitle }}</p>
                   <div class="flex flex-wrap gap-2">
@@ -377,7 +377,7 @@ function setAt(obj: BrandConfig, path: string, value: unknown): BrandConfig {
                           <div class="font-bold">
                             Versión {{ v.id }}
                             @if (v.published) {
-                              <span class="ml-2 text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900">En producción</span>
+                              <span class="ml-2 text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900">En producción</span>
                             }
                           </div>
                           <div class="text-xs text-slate-500">{{ v.createdAt | date: 'dd/MM/yyyy HH:mm' }} · {{ v.createdBy }} · {{ v.note }}</div>
