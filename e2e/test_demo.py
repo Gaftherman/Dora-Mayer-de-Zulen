@@ -432,9 +432,7 @@ class DemoTest(unittest.TestCase):
 
     def test_revocacion_por_finalidad_precarga_la_solicitud_arco(self):
         self.click((By.XPATH, "//button[normalize-space()='Finalidades de tus datos']"))
-        link = self.wait.until(conditions.element_to_be_clickable(
-            (By.CSS_SELECTOR, '#privacy-purposes a[href*="finalidad=ADMISION"]')))
-        link.click()
+        self.click((By.CSS_SELECTOR, '#privacy-purposes a[href*="finalidad=ADMISION"]'))
         form = self.wait.until(conditions.visibility_of_element_located((By.CSS_SELECTOR, "app-arco-request form")))
         tipo = Select(form.find_element(By.CSS_SELECTOR, 'select[formControlName="tipo"]'))
         self.assertEqual(tipo.first_selected_option.get_attribute("value"), "REVOCACION")

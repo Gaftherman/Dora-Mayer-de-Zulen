@@ -1214,3 +1214,8 @@ ivelSeleccionado, dynamic grade options, and flexible contact validator.
 - **Resultado:** run 47499224028: `unit-tests` OK; `selenium-mysql` 8/11 OK, fallaron chat web, reclamación y revocación por finalidad (timeout o clic interceptado en elementos de secciones diferidas).
 - **Cambio:** `click()` en `e2e/test_demo.py` espera la presencia del elemento, hace scroll hasta el final mientras no exista y lo centra antes del clic. Solo cambia la prueba, no el producto.
 - **Verificación:** pendiente del siguiente run; no reproducido en local. Firefox: sin resultado aún porque el job abortó antes.
+
+## Step 22.15: Segundo CI (5-dic-2026)
+- **Resultado:** run 47499840870 (dd05065): `unit-tests` OK; Selenium 10/11. Falló solo la revocación por finalidad: el segundo clic (enlace a ARCO) usaba `.click()` directo y quedó interceptado.
+- **Cambio:** ese clic pasa por el helper `click()`. Solo prueba.
+- **Verificación:** pendiente del siguiente run.
