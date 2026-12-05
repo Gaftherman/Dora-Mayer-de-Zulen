@@ -1237,3 +1237,8 @@ ivelSeleccionado, dynamic grade options, and flexible contact validator.
 - **Verificación:** `mvn test` 68 pruebas, 0 fallos; build Angular 102 207 bytes gzip. `validate` contra MySQL real: pendiente del CI (la demo arranca con Flyway + validate).
 - **No hecho:** vincular invitaciones a un estudiante (`PortalInvitations`) y bloquear la reemisión sobre cuenta activa (decisión previa: sirve de recuperación de contraseña); skeleton con retardo de 200 ms en la tarjeta de comunicado; 480/1280 en navegador (token real de Facebook).
 - **Resultado CI (22.18):** run 47501662815 (1b5c625): éxito. `unit-tests` y `selenium-mysql` (Chrome + Firefox) verdes con `ddl-auto: validate` sobre MySQL 8.4 real; la validación contra MySQL queda confirmada.
+
+## Step 22.19: Skeleton diferido y alcance de invitaciones (5-dic-2026)
+- **Cambio:** la tarjeta de comunicado (`latest-announcement-modal`) mantiene el hueco `h-24` y pinta el esqueleto solo tras 200 ms de espera (siempre visible en el HTML prerenderizado). Build Angular OK (ver salida abajo).
+- **Invitaciones:** sin cambios. La invitación ya se emite sobre la cuenta familiar (`account_code`), propietaria de sus estudiantes; no se añade vínculo por estudiante ni bloqueo sobre cuenta activa porque la reemisión sirve de recuperación de contraseña y un test la usa. Decisión pendiente de la dirección si se quiere un flujo de recuperación separado.
+- **Sin verificar:** el retardo de 200 ms no tiene prueba automática; 480/1280 en navegador exige token real de Facebook.

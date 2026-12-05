@@ -32,7 +32,7 @@ import { BRAND } from '../../config/brand.config';
 
         @if (loading()) {
           <!-- Skeleton con la misma altura que la tarjeta final -->
-          <div class="h-24 rounded-sm bg-slate-100 animate-pulse motion-reduce:animate-none" aria-hidden="true"></div>
+          <div class="h-24 rounded-sm motion-reduce:animate-none" [class.bg-slate-100]="skeletonVisible()" [class.animate-pulse]="skeletonVisible()" aria-hidden="true"></div>
           <span class="sr-only" role="status">Cargando comunicado…</span>
         } @else if (loadError()) {
           <div role="alert" class="h-24 flex flex-wrap items-center gap-3 p-4 rounded-sm border border-slate-300 bg-slate-50 text-sm text-slate-700">
@@ -375,6 +375,8 @@ export class LatestAnnouncementModalComponent implements OnInit, OnDestroy {
   private previousActiveElement: HTMLElement | null = null;
 
   loading = signal<boolean>(true);
+  /** El esqueleto se pinta tras 200 ms de espera (y siempre en el HTML prerenderizado) para evitar parpadeos. */
+  skeletonVisible = signal<boolean>(!isPlatformBrowser(this.platformId));
   loadError = signal<boolean>(false);
 
   ngOnInit(): void {
@@ -387,6 +389,7 @@ export class LatestAnnouncementModalComponent implements OnInit, OnDestroy {
   load(): void {
     this.loading.set(true);
     this.loadError.set(false);
+    setTimeout(() => { if (this.loading()) this.skeletonVisible.set(true); }, 200);
     this.api.fetchLatestAnnouncement().subscribe({
       next: (event) => {
         this.announcement.set(event);
